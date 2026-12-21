@@ -1052,8 +1052,45 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .v2-admin-scope .v2-admin-tabs {
     margin-bottom: 2rem;
-    overflow-x: auto;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.25rem;
     flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-admin-scope .v2-admin-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v2-admin-scope .v2-admin-tabs .v2-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.75rem 1rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--v2-ink-muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .v2-admin-scope .v2-admin-tabs .v2-tab:hover {
+    color: var(--v2-indigo);
+  }
+
+  .v2-admin-scope .v2-admin-tabs .v2-tab[aria-selected="true"] {
+    color: var(--v2-indigo);
+    border-bottom-color: var(--v2-indigo);
   }
 
   .v2-admin-scope .v2-mb-lg {
@@ -1574,6 +1611,66 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     .v2-admin-scope .v2-span-2 {
       grid-column: span 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .v2-admin-scope .v2-admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--v2-rule-strong);
+      background: #f8f7f3;
+      overflow-x: visible;
+    }
+
+    .v2-admin-scope .v2-admin-tabs .v2-tab {
+      width: 100%;
+      padding: 0.72rem 0.6rem;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--v2-rule);
+      border-right: 1px solid var(--v2-rule);
+      margin-bottom: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .v2-admin-scope .v2-admin-tabs .v2-tab:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .v2-admin-scope .v2-admin-tabs .v2-tab:last-child:nth-child(odd) {
+      grid-column: span 2;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    .v2-admin-scope .v2-admin-tabs .v2-tab[aria-selected="true"] {
+      background: var(--v2-indigo);
+      color: #f4f4ef;
+      border-bottom-color: var(--v2-indigo);
+    }
+
+    .v2-admin-scope .v2-admin-head-row .v2-btn-row {
+      width: 100%;
+    }
+
+    .v2-admin-scope .v2-admin-head-row .v2-btn-row .v2-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .v2-admin-scope .v2-period-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .v2-admin-scope .v2-period-btn {
+      padding: 0.5rem 0.3rem;
+      text-align: center;
+      font-size: 0.7rem;
     }
   }
 </style>
