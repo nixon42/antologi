@@ -275,7 +275,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         bylineEl.hidden = false;
       }
 
-      const rawCover = (item.cover_image || (item as any).coverImage || '').toString().trim();
+      const rawCover = (item.cover_image_url || (item as any).cover_image || (item as any).coverImage || '').toString().trim();
       const coverUrl = rawCover ? formatDriveImageUrl(rawCover) || rawCover : '';
       const figEl = document.getElementById('v2-baca-figure');
       const imgEl = document.getElementById('v2-baca-img') as HTMLImageElement | null;

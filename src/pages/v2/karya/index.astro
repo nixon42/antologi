@@ -352,7 +352,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         .map((k) => {
           const slug = k.slug || k.id || '';
           const catLabel = k.category_label || categoryLabels[k.category] || k.category;
-          const rawCover = (k.cover_image || (k as any).coverImage || '').toString().trim();
+          const rawCover = (k.cover_image_url || (k as any).cover_image || (k as any).coverImage || '').toString().trim();
           const coverUrl = rawCover ? formatDriveImageUrl(rawCover) || rawCover : '';
           const fallback = `${basePath}/images/v2/cat-${k.category || 'cerpen'}.png`;
           const dateText = formatDate(k.publish_date);

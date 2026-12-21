@@ -400,7 +400,7 @@ const pdfHref = entry.data.pdfUrl
           if (cloud.author && authorEl) authorEl.textContent = cloud.author;
           if (cloud.author_grade && gradeEl) gradeEl.textContent = cloud.author_grade;
 
-          const rawCover = (cloud.cover_image || (cloud as any).coverImage || '').toString().trim();
+          const rawCover = (cloud.cover_image_url || (cloud as any).cover_image || (cloud as any).coverImage || '').toString().trim();
           if (rawCover && imgEl) {
             const driveUrl = formatDriveImageUrl(rawCover) || rawCover;
             if (driveUrl) imgEl.src = driveUrl;

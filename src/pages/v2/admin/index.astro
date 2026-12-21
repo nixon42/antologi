@@ -425,7 +425,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     function resolveBackendCover(k: KaryaInput): string {
-      const raw = (k.cover_image || (k as any).coverImage || '').toString().trim();
+      const raw = (k.cover_image_url || (k as any).cover_image || (k as any).coverImage || '').toString().trim();
       if (!raw) return '';
       return formatDriveImageUrl(raw) || raw;
     }
@@ -755,7 +755,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         status: (document.getElementById('ed-status') as HTMLSelectElement).value as KaryaInput['status'],
         description: (document.getElementById('ed-description') as HTMLTextAreaElement).value.trim(),
         content: (document.getElementById('ed-content') as HTMLTextAreaElement).value.trim(),
-        cover_image: coverUrl || undefined,
+        cover_image_url: coverUrl || undefined,
       };
       if (submitBtn) {
         submitBtn.disabled = true;

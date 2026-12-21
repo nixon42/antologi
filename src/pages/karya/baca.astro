@@ -170,7 +170,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         bylineEl.classList.remove('hidden');
       }
 
-      const rawCover = (item.cover_image || (item as any).coverImage || '').toString().trim();
+      const rawCover = (item.cover_image_url || (item as any).cover_image || (item as any).coverImage || '').toString().trim();
       if (rawCover && figEl && imgEl) {
         imgEl.src = formatDriveImageUrl(rawCover) || rawCover;
         imgEl.alt = item.title;
