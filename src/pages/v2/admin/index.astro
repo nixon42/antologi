@@ -565,14 +565,14 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
             ? `<img class="v2-table-thumb" src="${escapeHtml(coverUrl)}" alt="" loading="lazy" />`
             : `<div class="v2-table-thumb-empty ${ph.cls}" title="Belum ada foto sampul di backend Google Drive">${ph.icon}<span>${ph.short}</span></div>`;
           return `
-            <tr>
+            <tr class="v2-row-karya">
               <td class="v2-col-thumb">${thumbHtml}</td>
-              <td>
+              <td class="v2-col-main">
                 <div class="v2-table-title">${escapeHtml(k.title)}</div>
                 <div class="v2-item-meta">${escapeHtml(k.author)}${k.author_grade ? `, ${escapeHtml(k.author_grade)}` : ''}</div>
               </td>
-              <td class="v2-mono-cell">${escapeHtml(categoryLabels[k.category] || k.category)}</td>
-              <td class="v2-mono-cell">${statusText}</td>
+              <td class="v2-mono-cell" data-label="Kategori">${escapeHtml(categoryLabels[k.category] || k.category)}</td>
+              <td class="v2-mono-cell" data-label="Status">${statusText}</td>
               <td class="v2-col-actions">
                 <div class="v2-action-row">
                   <button type="button" class="v2-btn-mini" data-edit-id="${key}">Edit</button>
@@ -938,10 +938,10 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                 .map(
                   (l) => `
                   <tr>
-                    <td class="v2-mono-cell">${escapeHtml((l.timestamp || l.visit_date || '').toString().slice(0, 16).replace('T', ' '))}</td>
-                    <td>${escapeHtml(l.title || l.path || '/')}</td>
-                    <td class="v2-mono-cell">${escapeHtml(l.device_type || '-')}</td>
-                    <td class="v2-mono-cell">${escapeHtml(l.referrer || 'Langsung')}</td>
+                    <td class="v2-mono-cell" data-label="Waktu">${escapeHtml((l.timestamp || l.visit_date || '').toString().slice(0, 16).replace('T', ' '))}</td>
+                    <td data-label="Halaman">${escapeHtml(l.title || l.path || '/')}</td>
+                    <td class="v2-mono-cell" data-label="Perangkat">${escapeHtml(l.device_type || '-')}</td>
+                    <td class="v2-mono-cell" data-label="Sumber">${escapeHtml(l.referrer || 'Langsung')}</td>
                   </tr>`
                 )
                 .join('')
@@ -1671,6 +1671,101 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       padding: 0.5rem 0.3rem;
       text-align: center;
       font-size: 0.7rem;
+    }
+
+    /* Mobile stacked card rows — zero horizontal scrolling! */
+    .v2-admin-scope .v2-table-wrap {
+      overflow-x: visible;
+    }
+
+    .v2-admin-scope .v2-table thead {
+      display: none;
+    }
+
+    .v2-admin-scope .v2-table,
+    .v2-admin-scope .v2-table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .v2-admin-scope .v2-table tr {
+      display: block;
+      padding: 1rem;
+      border-bottom: 1px solid var(--v2-rule-strong);
+    }
+
+    .v2-admin-scope .v2-table tr:last-child {
+      border-bottom: 0;
+    }
+
+    .v2-admin-scope .v2-table td {
+      display: block;
+      width: 100% !important;
+      padding: 0.25rem 0;
+      border: 0;
+      text-align: left !important;
+      white-space: normal;
+    }
+
+    .v2-admin-scope .v2-table td[data-label] {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      padding: 0.35rem 0;
+      border-top: 1px dashed var(--v2-rule);
+    }
+
+    .v2-admin-scope .v2-table td[data-label]::before {
+      content: attr(data-label);
+      font-family: var(--v2-font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--v2-ink-muted);
+      flex: 0 0 auto;
+    }
+
+    /* Karya table row: thumb beside title */
+    .v2-admin-scope .v2-table tr.v2-row-karya {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      column-gap: 0.9rem;
+      row-gap: 0.45rem;
+      align-items: start;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-col-thumb {
+      grid-column: 1;
+      grid-row: 1;
+      padding: 0;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-col-main {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya td[data-label],
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-col-actions {
+      grid-column: 1 / -1;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-col-actions {
+      padding-top: 0.6rem;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-action-row {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .v2-admin-scope .v2-table tr.v2-row-karya .v2-btn-mini {
+      flex: 1 1 0;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.76rem;
     }
   }
 </style>
