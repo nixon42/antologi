@@ -360,11 +360,19 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
           .map((k) => {
             const slug = encodeURIComponent(k.slug || k.id || '');
             const cLabel = k.category_label || categoryLabels[k.category] || k.category;
+            const rawC = (k.cover_image_url || (k as any).cover_image || (k as any).coverImage || '').toString().trim();
+            const fallback = `${basePath}/images/v2/cat-${k.category || 'cerpen'}.png`;
+            const thumbUrl = (rawC ? formatDriveImageUrl(rawC) || rawC : '') || fallback;
             return `
               <a href="${basePath}/v2/karya/baca?slug=${slug}" class="v2-related-card">
-                <div class="v2-related-meta">${escapeHtml(cLabel)}</div>
-                <h3 class="v2-related-title">${escapeHtml(k.title)}</h3>
-                <p class="v2-related-author">${escapeHtml(k.author)}</p>
+                <div class="v2-related-media">
+                  <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(k.title)}" width="320" height="240" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" />
+                </div>
+                <div class="v2-related-body">
+                  <div class="v2-related-meta">${escapeHtml(cLabel)}</div>
+                  <h3 class="v2-related-title">${escapeHtml(k.title)}</h3>
+                  <p class="v2-related-author">${escapeHtml(k.author)}</p>
+                </div>
               </a>`;
           })
           .join('');
@@ -597,12 +605,13 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   .v2-related-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--v2-rule-strong);
     background: var(--v2-paper);
-    padding: 1.25rem;
     text-decoration: none;
     color: inherit;
+    overflow: hidden;
     transition: border-color 140ms ease;
   }
 
@@ -610,17 +619,44 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     border-color: var(--v2-indigo);
   }
 
+  .v2-related-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #162857;
+    overflow: hidden;
+    border-bottom: 1px solid var(--v2-rule);
+  }
+
+  .v2-related-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 240ms ease;
+  }
+
+  .v2-related-card:hover .v2-related-media img {
+    transform: scale(1.03);
+  }
+
+  .v2-related-body {
+    padding: 1rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
   .v2-related-meta {
     font-family: var(--v2-font-mono);
     font-size: 0.72rem;
     color: var(--v2-ink-muted);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
   }
 
   .v2-related-title {
     margin: 0;
     font-family: var(--v2-font-display);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     line-height: 1.3;
     color: var(--v2-ink);
   }
@@ -634,6 +670,28 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   @media (max-width: 760px) {
     .v2-related-grid {
       grid-template-columns: 1fr;
+    }
+
+    .v2-related-card {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .v2-related-media {
+      width: 96px;
+      height: 100%;
+      border-bottom: 0;
+      border-right: 1px solid var(--v2-rule);
+    }
+
+    .v2-related-body {
+      padding: 0.8rem 0.95rem;
+      justify-content: center;
+    }
+
+    .v2-related-title {
+      font-size: 0.98rem;
     }
   }
 </style>
