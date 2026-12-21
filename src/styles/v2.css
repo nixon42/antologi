@@ -2099,3 +2099,140 @@ p {
     transform: none;
   }
 }
+
+/* ==========================================================
+   RISO ZINE SIGNATURE CRAFT UPGRADE
+   (Gallery poster framing, color-coded ink bands, tactile print polish)
+   ========================================================== */
+
+/* Hero gallery double-frame & editorial ink underline */
+.v2-hero-figure {
+  position: relative;
+  outline: 1px solid rgba(22, 42, 90, 0.16);
+  outline-offset: 7px;
+  background: #f3f2ed;
+}
+
+.v2-hero-title {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.v2-hero-title em,
+.v2-hero-title strong {
+  background-image: linear-gradient(transparent 68%, rgba(232, 168, 37, 0.45) 68%);
+  font-style: normal;
+  padding: 0 2px;
+}
+
+/* Section headings with sharp riso ink bar indicator */
+.v2-section-head {
+  position: relative;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--v2-ink);
+}
+
+.v2-section-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 72px;
+  height: 4px;
+  background: var(--v2-vermilion);
+}
+
+.v2-band-head {
+  position: relative;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(244, 244, 239, 0.28);
+}
+
+.v2-band-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 84px;
+  height: 3px;
+  background: var(--v2-marigold);
+}
+
+/* Per-category ink top stripes inside Deep Indigo "Lima Panggung Ekspresi" */
+.v2-cat-top .v2-cat-card:nth-child(1) {
+  border-top: 4px solid #e8a825;
+}
+.v2-cat-top .v2-cat-card:nth-child(2) {
+  border-top: 4px solid #d94e28;
+}
+.v2-cat-bottom .v2-cat-card:nth-child(1) {
+  border-top: 4px solid #2ea085;
+}
+.v2-cat-bottom .v2-cat-card:nth-child(2) {
+  border-top: 4px solid #e8a825;
+}
+.v2-cat-bottom .v2-cat-card:nth-child(3) {
+  border-top: 4px solid #d94e28;
+}
+
+.v2-cat-num {
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+/* Layered poster card polish on Editorial Quote Band */
+.v2-quote-band {
+  position: relative;
+  background: linear-gradient(180deg, #f8f7f3 0%, var(--v2-paper) 100%);
+  border-top: 1px solid var(--v2-rule-strong);
+  border-bottom: 1px solid var(--v2-rule-strong);
+}
+
+.v2-quote-mark {
+  color: rgba(217, 78, 40, 0.22);
+  font-weight: 700;
+}
+
+/* Crisp Editorial Index Strip top ink bars */
+.v2-index-strip {
+  border-top: 3px solid var(--v2-indigo);
+}
+
+.v2-index-item {
+  transition: background-color 150ms ease;
+}
+
+.v2-index-count {
+  font-weight: 600;
+  color: var(--v2-indigo);
+}
+
+/* Karya Pilihan stacked list hover highlight bar */
+.v2-stack-item {
+  border-left: 2px solid transparent;
+  padding-left: 0.65rem;
+  margin-left: -0.65rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.v2-stack-item:hover {
+  border-left-color: var(--v2-vermilion);
+  background: rgba(22, 42, 90, 0.028);
+}
+
+/* Closing Vermilion band poster contrast */
+.v2-band-vermilion {
+  border-top: 4px solid #162a5a;
+}
+
+/* Footer deep indigo ink top bar */
+.v2-footer {
+  border-top: 4px solid var(--v2-indigo);
+}
+
+/* Responsive double-frame margin guard on phones */
+@media (max-width: 640px) {
+  .v2-hero-figure {
+    outline-offset: 4px;
+  }
+}
