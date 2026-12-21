@@ -1,0 +1,770 @@
+---
+import { getCollection } from 'astro:content';
+import '../../styles/v2.css';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allKarya = (await getCollection('karya')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+const allQuotes = (await getCollection('quotes')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+
+// Real collection counts
+const counts = {
+  ilmiah: allKarya.filter((k) => k.data.category === 'ilmiah').length,
+  puisi: allKarya.filter((k) => k.data.category === 'puisi').length,
+  cerpen: allKarya.filter((k) => k.data.category === 'cerpen').length,
+  antologi: allKarya.filter((k) => k.data.category === 'antologi').length,
+  drama: allKarya.filter((k) => k.data.category === 'drama').length,
+  quotes: allQuotes.length,
+};
+
+const indexStrip = [
+  { label: 'Ilmiah', count: counts.ilmiah, href: `${basePath}/karya?category=ilmiah` },
+  { label: 'Puisi', count: counts.puisi, href: `${basePath}/karya?category=puisi` },
+  { label: 'Cerpen', count: counts.cerpen, href: `${basePath}/karya?category=cerpen` },
+  { label: 'Antologi', count: counts.antologi, href: `${basePath}/karya?category=antologi` },
+  { label: 'Drama', count: counts.drama, href: `${basePath}/karya?category=drama` },
+  { label: 'Quotes', count: counts.quotes, href: `${basePath}/quotes` },
+];
+
+// Asymmetric magazine spread: lead cerpen on left, remaining works stacked on right
+const leadKarya =
+  allKarya.find((k) => k.id === 'lentera-di-pinggir-kota') ?? allKarya[0];
+const sideKarya = allKarya.filter((k) => k.id !== leadKarya?.id).slice(0, 4);
+
+// Split showcase highlights
+const dramaKarya =
+  allKarya.find((k) => k.id === 'naskah-drama-layar-terkembang') ??
+  allKarya.find((k) => k.data.category === 'drama');
+const puisiKarya =
+  allKarya.find((k) => k.id === 'jejak-di-ujung-pena') ??
+  allKarya.find((k) => k.data.category === 'puisi');
+
+const categoriesTop = [
+  {
+    num: '01',
+    slug: 'ilmiah',
+    label: 'Karya Tulis Ilmiah',
+    desc: 'Kajian pustaka, penelitian linguistik, dan esai kritis karya tim KIR dan santri kelas akhir.',
+    image: `${basePath}/images/v2/cat-ilmiah.png`,
+    count: counts.ilmiah,
+  },
+  {
+    num: '02',
+    slug: 'puisi',
+    label: 'Puisi & Prosa',
+    desc: 'Sajak liris, prosa puitik, dan rekaman musikalisasi puisi yang lahir dari perenungan sunyi.',
+    image: `${basePath}/images/v2/cat-puisi.png`,
+    count: counts.puisi,
+  },
+];
+
+const categoriesBottom = [
+  {
+    num: '03',
+    slug: 'cerpen',
+    label: 'Cerpen',
+    desc: 'Kisah pendek tentang persahabatan, keseharian pesantren, dan pergulatan rasa remaja.',
+    image: `${basePath}/images/v2/cat-cerpen.png`,
+    count: counts.cerpen,
+  },
+  {
+    num: '04',
+    slug: 'antologi',
+    label: 'Antologi',
+    desc: 'Bunga rampai lintas angkatan yang menghimpun suara banyak penulis dalam satu jilid.',
+    image: `${basePath}/images/v2/cat-antologi.png`,
+    count: counts.antologi,
+  },
+  {
+    num: '05',
+    slug: 'drama',
+    label: 'Naskah Drama',
+    desc: 'Lakon panggung lengkap dengan daftar tokoh, dialog, dan catatan sutradara.',
+    image: `${basePath}/images/v2/cat-drama.png`,
+    count: counts.drama,
+  },
+];
+
+const initialQuote = allQuotes[0];
+const quotesPayload = allQuotes.map((q) => ({
+  quote: q.data.quote,
+  author: q.data.author,
+  authorTitle: q.data.authorTitle || '',
+  source: q.data.source || '',
+}));
+
+const fallbackForCategory = (category: string) =>
+  `${basePath}/images/v2/cat-${category}.png`;
+
+const coverFor = (k: (typeof allKarya)[number]) => {
+  if (k.id === 'lentera-di-pinggir-kota') {
+    return `${basePath}/images/v2/cat-cerpen.png`;
+  }
+  return k.data.coverImage || fallbackForCategory(k.data.category);
+};
+
+const formatCount = (n: number) => String(n).padStart(2, '0');
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ruang Sastra — SMPI Yambu'ul Qur'an (v2)</title>
+    <meta
+      name="description"
+      content="Riso Zine & Buku Saku Sastra SMPI Yambu'ul Qur'an. Arsip karya tulis ilmiah, puisi, cerpen, antologi, naskah drama, dan kutipan pilihan santri."
+    />
+    <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400;1,7..72,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="v2-body">
+    <a class="v2-skip-link" href="#konten-utama">Lewati ke konten utama</a>
+
+    <!-- 1. Slim Editorial Masthead -->
+    <header class="v2-header">
+      <div class="v2-container v2-header-inner">
+        <a href={`${basePath}/v2/`} class="v2-brand" aria-label="Ruang Sastra Beranda v2">
+          <span class="v2-brand-stamp" aria-hidden="true">YQ</span>
+          <span class="v2-brand-name">Ruang Sastra</span>
+        </a>
+
+        <nav class="v2-nav" aria-label="Navigasi utama">
+          <a href={`${basePath}/karya`} class="v2-nav-link">Karya</a>
+          <a href={`${basePath}/panggung`} class="v2-nav-link">Panggung</a>
+          <a href={`${basePath}/quotes`} class="v2-nav-link">Quotes</a>
+          <a href={`${basePath}/tentang`} class="v2-nav-link">Tentang</a>
+        </nav>
+
+        <div class="v2-header-actions">
+          <a href={`${basePath}/`} class="v2-compare-link">← Lihat v1</a>
+          <a href={`${basePath}/kirim`} class="v2-btn v2-btn-sm v2-btn-indigo">
+            Kirim Karya
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="v2-menu-toggle"
+          id="v2-menu-btn"
+          aria-expanded="false"
+          aria-controls="v2-mobile-drawer"
+          aria-label="Buka menu navigasi"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="v2-mobile-drawer" id="v2-mobile-drawer" aria-hidden="true">
+        <div class="v2-container">
+          <nav class="v2-mobile-nav" aria-label="Navigasi seluler">
+            <a href={`${basePath}/karya`}>
+              <span>Karya</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href={`${basePath}/panggung`}>
+              <span>Panggung</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href={`${basePath}/quotes`}>
+              <span>Quotes</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href={`${basePath}/tentang`}>
+              <span>Tentang</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </nav>
+          <div class="v2-mobile-actions">
+            <a href={`${basePath}/kirim`} class="v2-btn v2-btn-indigo">
+              Kirim Karya
+            </a>
+            <a href={`${basePath}/`} class="v2-compare-link">← Lihat v1</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="konten-utama">
+      <!-- 2. Asymmetric Illustrated Hero -->
+      <section class="v2-hero">
+        <div class="v2-container">
+          <div class="v2-hero-grid">
+            <div>
+              <h1 class="v2-hero-title">
+                Kata yang hidup dari bilik belajar ke panggung sastra.
+              </h1>
+              <p class="v2-hero-lead">
+                Buku saku digital SMPI Yambu'ul Qur'an yang merawat naskah ilmiah,
+                puisi, cerpen, antologi, dan lakon teater karya santri dalam satu
+                arsip bacaan yang bersih dan mudah dijelajahi.
+              </p>
+              <div class="v2-hero-actions">
+                <a href={`${basePath}/karya`} class="v2-btn v2-btn-indigo">
+                  <span>Jelajahi Karya</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="square"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </a>
+                <a href={`${basePath}/kirim`} class="v2-btn v2-btn-outline">
+                  Kirim Naskah
+                </a>
+              </div>
+            </div>
+
+            <figure class="v2-hero-figure">
+              <img
+                src={`${basePath}/images/v2/hero-editorial.png`}
+                alt="Ilustrasi risograf editorial dunia sastra santri: buku terbuka, pena tinta, lentera, lembaran puisi, dan tirai panggung."
+                width="1200"
+                height="900"
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+          </div>
+
+          <div class="v2-index-strip" aria-label="Indeks koleksi karya">
+            <ul class="v2-index-list">
+              {indexStrip.map((item) => (
+                <li class="v2-index-item">
+                  <a href={item.href} class="v2-index-link">
+                    <span class="v2-index-label">{item.label}</span>
+                    <span class="v2-index-count">{formatCount(item.count)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Etalase Karya Pilihan (Asymmetric Magazine Spread) -->
+      <section class="v2-section" aria-labelledby="judul-pilihan">
+        <div class="v2-container">
+          <div class="v2-section-head">
+            <h2 id="judul-pilihan" class="v2-section-title">Karya Pilihan</h2>
+            <a href={`${basePath}/karya`} class="v2-inline-link">
+              <span>Lihat semua arsip</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="v2-spread">
+            {leadKarya && (
+              <a href={`${basePath}/karya/${leadKarya.id}`} class="v2-feature-card">
+                <div class="v2-feature-media">
+                  <img
+                    src={coverFor(leadKarya)}
+                    alt={leadKarya.data.title}
+                    width="960"
+                    height="720"
+                    loading="lazy"
+                    onerror={`this.onerror=null;this.src='${fallbackForCategory(leadKarya.data.category)}';`}
+                  />
+                </div>
+                <div class="v2-feature-body">
+                  <div class="v2-meta-line">
+                    <span>{leadKarya.data.categoryLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{leadKarya.data.readingTime} mnt baca</span>
+                  </div>
+                  <h3 class="v2-feature-title">{leadKarya.data.title}</h3>
+                  <p class="v2-feature-desc">{leadKarya.data.description}</p>
+                  <p class="v2-feature-author">
+                    {leadKarya.data.author}
+                    {leadKarya.data.authorGrade ? ` — ${leadKarya.data.authorGrade}` : ''}
+                  </p>
+                </div>
+              </a>
+            )}
+
+            <ul class="v2-stack-list">
+              {sideKarya.map((k) => (
+                <li class="v2-stack-item">
+                  <a href={`${basePath}/karya/${k.id}`} class="v2-stack-link">
+                    <div class="v2-stack-thumb">
+                      <img
+                        src={coverFor(k)}
+                        alt={k.data.title}
+                        width="224"
+                        height="168"
+                        loading="lazy"
+                        onerror={`this.onerror=null;this.src='${fallbackForCategory(k.data.category)}';`}
+                      />
+                    </div>
+                    <div>
+                      <div class="v2-meta-line">
+                        <span>{k.data.categoryLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{k.data.readingTime} mnt</span>
+                      </div>
+                      <h3 class="v2-stack-title">{k.data.title}</h3>
+                      <p class="v2-stack-author">{k.data.author}</p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Full-Bleed Deep Indigo Band: Lima Panggung Ekspresi -->
+      <section class="v2-band-indigo" aria-labelledby="judul-panggung-ekspresi">
+        <div class="v2-container">
+          <div class="v2-band-head">
+            <h2 id="judul-panggung-ekspresi" class="v2-band-title">
+              Lima Panggung Ekspresi
+            </h2>
+            <p class="v2-band-sub">
+              Telusuri ruang publikasi santri berdasarkan bentuk karya, mulai dari
+              penelitian akademis hingga naskah pentas.
+            </p>
+          </div>
+
+          <div class="v2-cat-top">
+            {categoriesTop.map((cat) => (
+              <a
+                href={`${basePath}/karya?category=${cat.slug}`}
+                class="v2-cat-card"
+              >
+                <div class={`v2-cat-art ${cat.slug === 'ilmiah' || cat.slug === 'drama' ? 'v2-art-navy-alt' : ''}`}>
+                  <img
+                    src={cat.image}
+                    alt={`Ilustrasi kategori ${cat.label}`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="v2-cat-body">
+                  <div class="v2-cat-row">
+                    <span class="v2-cat-num">{cat.num}</span>
+                    <span class="v2-cat-count">{cat.count} karya</span>
+                  </div>
+                  <h3 class="v2-cat-name">{cat.label}</h3>
+                  <p class="v2-cat-desc">{cat.desc}</p>
+                  <span class="v2-cat-cta">
+                    <span>Buka rubrik</span>
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div class="v2-cat-bottom">
+            {categoriesBottom.map((cat) => (
+              <a
+                href={`${basePath}/karya?category=${cat.slug}`}
+                class="v2-cat-card"
+              >
+                <div class={`v2-cat-art ${cat.slug === 'ilmiah' || cat.slug === 'drama' ? 'v2-art-navy-alt' : ''}`}>
+                  <img
+                    src={cat.image}
+                    alt={`Ilustrasi kategori ${cat.label}`}
+                    width="640"
+                    height="480"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="v2-cat-body">
+                  <div class="v2-cat-row">
+                    <span class="v2-cat-num">{cat.num}</span>
+                    <span class="v2-cat-count">{cat.count} karya</span>
+                  </div>
+                  <h3 class="v2-cat-name">{cat.label}</h3>
+                  <p class="v2-cat-desc">{cat.desc}</p>
+                  <span class="v2-cat-cta">
+                    <span>Buka rubrik</span>
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Editorial Poster Quote Band -->
+      {initialQuote && (
+        <section class="v2-quote-band" aria-label="Kutipan sastra pilihan">
+          <div class="v2-container">
+            <div class="v2-quote-layout">
+              <div class="v2-quote-glyph" aria-hidden="true">“</div>
+              <div>
+                <blockquote class="v2-quote-text" id="v2-quote-text">
+                  {initialQuote.data.quote}
+                </blockquote>
+                <div class="v2-quote-meta">
+                  <span class="v2-quote-author" id="v2-quote-author">
+                    {initialQuote.data.author}
+                  </span>
+                  {(initialQuote.data.authorTitle || initialQuote.data.source) && (
+                    <span class="v2-quote-sep" id="v2-quote-sep" aria-hidden="true">·</span>
+                  )}
+                  <span class="v2-quote-source" id="v2-quote-source">
+                    {[initialQuote.data.authorTitle, initialQuote.data.source]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </div>
+
+                <div class="v2-quote-controls">
+                  <div class="v2-quote-actions">
+                    <button
+                      type="button"
+                      class="v2-btn v2-btn-sm v2-btn-outline"
+                      id="v2-copy-quote-btn"
+                    >
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="square"
+                        aria-hidden="true"
+                      >
+                        <rect x="9" y="9" width="13" height="13" />
+                        <path d="M5 15H4V4h11v1" />
+                      </svg>
+                      <span id="v2-copy-quote-label">Salin Kutipan</span>
+                    </button>
+                    <a href={`${basePath}/quotes`} class="v2-inline-link">
+                      <span>Semua Kutipan</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+
+                  {allQuotes.length > 1 && (
+                    <div class="v2-quote-pager" aria-label="Ganti kutipan">
+                      <button
+                        type="button"
+                        class="v2-pager-btn"
+                        id="v2-quote-prev"
+                        aria-label="Kutipan sebelumnya"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="square"
+                          aria-hidden="true"
+                        >
+                          <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                      </button>
+                      <span class="v2-quote-counter" id="v2-quote-counter">
+                        01 / {formatCount(allQuotes.length)}
+                      </span>
+                      <button
+                        type="button"
+                        class="v2-pager-btn"
+                        id="v2-quote-next"
+                        aria-label="Kutipan berikutnya"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="square"
+                          aria-hidden="true"
+                        >
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- 6. Panggung & Audio Puisi Split Showcase -->
+      <section class="v2-section" aria-labelledby="judul-sorotan">
+        <div class="v2-container">
+          <div class="v2-section-head">
+            <h2 id="judul-sorotan" class="v2-section-title">
+              Panggung & Audio Puisi
+            </h2>
+            <a href={`${basePath}/panggung`} class="v2-inline-link">
+              <span>Lihat arsip panggung</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="v2-split-grid">
+            {dramaKarya && (
+              <article class="v2-panel v2-panel-teal">
+                <div class="v2-panel-media v2-art-navy-alt">
+                  <img
+                    src={`${basePath}/images/v2/cat-drama.png`}
+                    alt={`Ilustrasi panggung untuk ${dramaKarya.data.title}`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="v2-panel-body">
+                  <div class="v2-panel-meta">
+                    Naskah Drama
+                    {dramaKarya.data.duration ? ` · ${dramaKarya.data.duration}` : ''}
+                  </div>
+                  <h3 class="v2-panel-title">{dramaKarya.data.title}</h3>
+                  <p class="v2-panel-desc">{dramaKarya.data.description}</p>
+                  <div class="v2-panel-footer">
+                    <a
+                      href={`${basePath}/karya/${dramaKarya.id}`}
+                      class="v2-btn v2-btn-sm v2-btn-light"
+                    >
+                      Baca Naskah
+                    </a>
+                    <a
+                      href={`${basePath}/panggung`}
+                      class="v2-btn v2-btn-sm v2-btn-quiet-light"
+                    >
+                      Arsip Panggung
+                    </a>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {puisiKarya && (
+              <article class="v2-panel v2-panel-paper">
+                <div class="v2-panel-media">
+                  <img
+                    src={`${basePath}/images/v2/cat-puisi.png`}
+                    alt={`Ilustrasi puisi untuk ${puisiKarya.data.title}`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="v2-panel-body">
+                  <div class="v2-panel-meta">
+                    {puisiKarya.data.verseForm || 'Puisi & Prosa'} · Audio Tersedia
+                  </div>
+                  <h3 class="v2-panel-title">{puisiKarya.data.title}</h3>
+                  <p class="v2-panel-desc">{puisiKarya.data.description}</p>
+                  <p class="v2-panel-excerpt">
+                    {`Oleh ${puisiKarya.data.author}${puisiKarya.data.authorGrade ? `, ${puisiKarya.data.authorGrade}` : ''}`}
+                  </p>
+                  <div class="v2-panel-footer">
+                    <a
+                      href={`${basePath}/karya/${puisiKarya.id}`}
+                      class="v2-btn v2-btn-sm v2-btn-indigo"
+                    >
+                      Dengar & Baca
+                    </a>
+                  </div>
+                </div>
+              </article>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Full-Bleed Vermilion Closing Band -->
+      <section class="v2-band-vermilion" aria-labelledby="judul-ajakan">
+        <div class="v2-container v2-closing-grid">
+          <div>
+            <h2 id="judul-ajakan" class="v2-closing-title">
+              Punya naskah yang menunggu pembaca?
+            </h2>
+            <p class="v2-closing-desc">
+              Kirimkan karya tulis ilmiah, puisi, cerpen, atau naskah dramamu ke
+              redaksi Ruang Sastra untuk dikurasi dan diterbitkan di arsip sekolah.
+            </p>
+          </div>
+          <div class="v2-closing-actions">
+            <a href={`${basePath}/kirim`} class="v2-btn v2-btn-dark">
+              <span>Kirim Naskah</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href={`${basePath}/karya`} class="v2-btn v2-btn-quiet-light">
+              Lihat Arsip
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 8. Clean Colophon Footer -->
+    <footer class="v2-footer">
+      <div class="v2-container">
+        <div class="v2-footer-top">
+          <div>
+            <a href={`${basePath}/v2/`} class="v2-footer-brand">
+              <span class="v2-brand-stamp" aria-hidden="true">YQ</span>
+              <span class="v2-brand-name">Ruang Sastra</span>
+            </a>
+            <p class="v2-footer-about">
+              Portal publikasi sastra, seni peran, dan karya ilmiah santri
+              SMPI Yambu'ul Qur'an. Edisi antarmuka v2 bergaya Riso Zine & Buku
+              Saku Sastra.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="v2-footer-heading">Jelajah</h3>
+            <ul class="v2-footer-links">
+              <li><a href={`${basePath}/karya`}>Pojok Baca</a></li>
+              <li><a href={`${basePath}/panggung`}>Panggung Teater</a></li>
+              <li><a href={`${basePath}/quotes`}>Quotes Sastra</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="v2-footer-heading">Redaksi</h3>
+            <ul class="v2-footer-links">
+              <li><a href={`${basePath}/kirim`}>Kirim Karya</a></li>
+              <li><a href={`${basePath}/tentang`}>Tentang Kami</a></li>
+              <li><a href={`${basePath}/`}>Versi Sebelumnya (v1)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="v2-footer-bottom">
+          <span>© 2026 Ruang Sastra — SMPI Yambu'ul Qur'an</span>
+          <a href={`${basePath}/`}>Kembali ke v1 →</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ quotesPayload }}>
+      (function () {
+        // Mobile drawer toggle
+        const menuBtn = document.getElementById('v2-menu-btn');
+        const drawer = document.getElementById('v2-mobile-drawer');
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = drawer.classList.toggle('is-open');
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+            drawer.setAttribute('aria-hidden', String(!isOpen));
+          });
+        }
+
+        // Quote switcher & 1-click copy
+        const quotes = Array.isArray(quotesPayload) ? quotesPayload : [];
+        let index = 0;
+
+        const textEl = document.getElementById('v2-quote-text');
+        const authorEl = document.getElementById('v2-quote-author');
+        const sepEl = document.getElementById('v2-quote-sep');
+        const sourceEl = document.getElementById('v2-quote-source');
+        const counterEl = document.getElementById('v2-quote-counter');
+        const prevBtn = document.getElementById('v2-quote-prev');
+        const nextBtn = document.getElementById('v2-quote-next');
+        const copyBtn = document.getElementById('v2-copy-quote-btn');
+        const copyLabel = document.getElementById('v2-copy-quote-label');
+
+        const pad = (n) => String(n).padStart(2, '0');
+
+        const renderQuote = () => {
+          if (!quotes.length || !textEl || !authorEl || !sourceEl) return;
+          const q = quotes[index];
+          const sourceText = [q.authorTitle, q.source].filter(Boolean).join(' · ');
+          textEl.textContent = q.quote;
+          authorEl.textContent = q.author;
+          sourceEl.textContent = sourceText;
+          if (sepEl) sepEl.style.display = sourceText ? '' : 'none';
+          if (counterEl) {
+            counterEl.textContent = `${pad(index + 1)} / ${pad(quotes.length)}`;
+          }
+          if (copyLabel) copyLabel.textContent = 'Salin Kutipan';
+        };
+
+        if (prevBtn && quotes.length > 1) {
+          prevBtn.addEventListener('click', () => {
+            index = (index - 1 + quotes.length) % quotes.length;
+            renderQuote();
+          });
+        }
+
+        if (nextBtn && quotes.length > 1) {
+          nextBtn.addEventListener('click', () => {
+            index = (index + 1) % quotes.length;
+            renderQuote();
+          });
+        }
+
+        if (copyBtn && copyLabel) {
+          copyBtn.addEventListener('click', async () => {
+            const q = quotes[index];
+            if (!q) return;
+            const formatted = `"${q.quote}" — ${q.author}`;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(formatted);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = formatted;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+              }
+              copyLabel.textContent = 'Tersalin';
+              setTimeout(() => {
+                copyLabel.textContent = 'Salin Kutipan';
+              }, 2000);
+            } catch {
+              copyLabel.textContent = 'Gagal menyalin';
+              setTimeout(() => {
+                copyLabel.textContent = 'Salin Kutipan';
+              }, 2000);
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
