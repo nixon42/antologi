@@ -533,9 +533,37 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
               ? 'Draf'
               : 'Terbit';
           const key = escapeHtml(k.id || k.slug);
+          const placeholderMeta: Record<string, { short: string; cls: string; icon: string }> = {
+            ilmiah: {
+              short: 'ILMIAH',
+              cls: 'v2-ph-indigo',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+            },
+            puisi: {
+              short: 'PUISI',
+              cls: 'v2-ph-vermilion',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
+            },
+            cerpen: {
+              short: 'CERPEN',
+              cls: 'v2-ph-teal',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+            },
+            antologi: {
+              short: 'ANTOLOGI',
+              cls: 'v2-ph-marigold',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>',
+            },
+            drama: {
+              short: 'DRAMA',
+              cls: 'v2-ph-indigo',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 6h20v12H2z"/><line x1="7" y1="6" x2="7" y2="18"/><line x1="17" y1="6" x2="17" y2="18"/></svg>',
+            },
+          };
+          const ph = placeholderMeta[k.category] || placeholderMeta.cerpen;
           const thumbHtml = coverUrl
             ? `<img class="v2-table-thumb" src="${escapeHtml(coverUrl)}" alt="" loading="lazy" />`
-            : `<div class="v2-table-thumb-empty">Tanpa Sampul</div>`;
+            : `<div class="v2-table-thumb-empty ${ph.cls}" title="Belum ada foto sampul di backend Google Drive">${ph.icon}<span>${ph.short}</span></div>`;
           return `
             <tr>
               <td class="v2-col-thumb">${thumbHtml}</td>
@@ -1358,16 +1386,40 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     width: 76px;
     height: 57px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0.2rem;
     text-align: center;
     padding: 0.25rem;
     font-family: var(--v2-font-mono);
-    font-size: 0.62rem;
-    line-height: 1.2;
-    color: var(--v2-ink-muted);
-    border: 1px dashed var(--v2-rule-strong);
-    background: var(--v2-paper);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: #f4f4ef;
+    background: #162857;
+    border: 1px solid rgba(20, 25, 38, 0.14);
+  }
+
+  .v2-admin-scope .v2-ph-indigo {
+    background: #162a5a;
+    color: #f4f4ef;
+  }
+
+  .v2-admin-scope .v2-ph-vermilion {
+    background: #d94e28;
+    color: #f4f4ef;
+  }
+
+  .v2-admin-scope .v2-ph-teal {
+    background: #0f5143;
+    color: #f4f4ef;
+  }
+
+  .v2-admin-scope .v2-ph-marigold {
+    background: #e8a825;
+    color: #141926;
   }
 
   .v2-admin-scope .v2-table-title {
