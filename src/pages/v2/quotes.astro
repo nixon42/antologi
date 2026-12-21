@@ -1,0 +1,473 @@
+---
+import { getCollection } from 'astro:content';
+import V2Layout from '../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rawQuotes = await getCollection('quotes');
+
+const quotes = rawQuotes.sort((a, b) => {
+  const timeA = a.data.publishDate ? a.data.publishDate.valueOf() : 0;
+  const timeB = b.data.publishDate ? b.data.publishDate.valueOf() : 0;
+  return timeB - timeA;
+});
+
+const categories = Array.from(
+  new Set(quotes.map((q) => q.data.category || 'Inspirasi Sastra'))
+);
+
+const posterTones = ['indigo', 'paper', 'teal', 'paper-soft'] as const;
+---
+
+<V2Layout
+  title="Quotes Sastra — Ruang Sastra SMPI YQ"
+  description="Kumpulan kutipan dan mutiara kata pilihan dari karya tulis ilmiah, puisi, cerpen, serta lakon teater santri SMPI Yambu'ul Qur'an."
+  active="quotes"
+>
+  <section class="v2-quotes-head">
+    <div class="v2-container">
+      <h1 class="v2-quotes-title">Quotes Sastra</h1>
+      <p class="v2-quotes-lead">
+        Kalimat-kalimat bernas yang dipetik dari karya santri, pengasuh pondok, dan naskah panggung Ruang Sastra. Klik untuk menyalin dan membagikannya kembali.
+      </p>
+
+      <div class="v2-filter-bar" role="tablist" aria-label="Filter kategori kutipan">
+        <div class="v2-filter-tabs">
+          <button
+            type="button"
+            class="v2-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-filter="all"
+          >
+            Semua ({quotes.length})
+          </button>
+          {categories.map((cat) => {
+            const count = quotes.filter((q) => (q.data.category || 'Inspirasi Sastra') === cat).length;
+            return (
+              <button
+                type="button"
+                class="v2-tab"
+                role="tab"
+                aria-selected="false"
+                data-filter={cat}
+              >
+                {cat} ({count})
+              </button>
+            );
+          })}
+        </div>
+        <span class="v2-quotes-count" id="v2-quotes-count">
+          Menampilkan {quotes.length} kutipan
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-container">
+      <div class="v2-poster-grid" id="v2-poster-grid">
+        {quotes.map((item, idx) => {
+          const tone = posterTones[idx % posterTones.length];
+          const category = item.data.category || 'Inspirasi Sastra';
+          const copyPayload = `“${item.data.quote}” — ${item.data.author}${item.data.source ? ` (${item.data.source})` : ''}`;
+
+          return (
+            <article
+              class={`v2-poster-card v2-poster-${tone}`}
+              data-category={category}
+            >
+              <div class="v2-poster-top">
+                <span class="v2-poster-glyph" aria-hidden="true">“</span>
+                <span class="v2-poster-meta">
+                  {category} · {String(idx + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <blockquote class="v2-poster-quote">
+                {item.data.quote}
+              </blockquote>
+
+              <div class="v2-poster-bottom">
+                <div class="v2-poster-attrib">
+                  <strong class="v2-poster-author">{item.data.author}</strong>
+                  {item.data.authorTitle && (
+                    <span class="v2-poster-role">{item.data.authorTitle}</span>
+                  )}
+                  {item.data.source && (
+                    <span class="v2-poster-source">{item.data.source}</span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  class="v2-copy-btn"
+                  data-copy-text={copyPayload}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="1"></rect>
+                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path>
+                  </svg>
+                  <span class="v2-copy-label">Salin Kutipan</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <p class="v2-empty-state" id="v2-quotes-empty" hidden>
+        Tidak ada kutipan pada kategori ini.
+      </p>
+
+      <div class="v2-quotes-footer-cta">
+        <p>Punya kutipan pilihan dari buku atau naskah buatanmu sendiri?</p>
+        <a href={`${basePath}/v2/kirim`} class="v2-btn v2-btn-indigo">
+          Kirim Karya ke Redaksi
+        </a>
+      </div>
+    </div>
+  </section>
+</V2Layout>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.v2-tab'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.v2-poster-card'));
+  const countEl = document.getElementById('v2-quotes-count');
+  const emptyEl = document.getElementById('v2-quotes-empty');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const selected = tab.dataset.filter || 'all';
+      tabs.forEach((t) => {
+        const isCurrent = t === tab;
+        t.classList.toggle('is-active', isCurrent);
+        t.setAttribute('aria-selected', String(isCurrent));
+      });
+
+      let visible = 0;
+      cards.forEach((card) => {
+        const matches = selected === 'all' || card.dataset.category === selected;
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Menampilkan ${visible} kutipan`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    });
+  });
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.v2-copy-btn').forEach((btn) => {
+    let resetTimer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const payload = btn.dataset.copyText || '';
+      if (!payload) return;
+      const ok = await copyText(payload);
+      const label = btn.querySelector('.v2-copy-label');
+      if (!label) return;
+
+      const original = 'Salin Kutipan';
+      label.textContent = ok ? 'Tersalin' : 'Gagal menyalin';
+      btn.classList.toggle('is-copied', ok);
+
+      if (resetTimer) window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        label.textContent = original;
+        btn.classList.remove('is-copied');
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .v2-quotes-head {
+    padding-top: clamp(2.75rem, 6vw, 4.5rem);
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-quotes-title {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 800;
+    color: var(--v2-ink);
+    line-height: 1.05;
+  }
+
+  .v2-quotes-lead {
+    margin-top: 1.125rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .v2-filter-bar {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .v2-filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .v2-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0.75rem 0;
+    margin-bottom: -1px;
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--v2-ink-muted);
+    cursor: pointer;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .v2-tab:hover {
+    color: var(--v2-ink);
+  }
+
+  .v2-tab.is-active {
+    color: var(--v2-indigo);
+    border-bottom-color: var(--v2-vermilion);
+  }
+
+  .v2-quotes-count {
+    font-family: var(--v2-font-mono);
+    font-size: 0.78125rem;
+    color: var(--v2-ink-muted);
+    font-variant-numeric: tabular-nums;
+    padding-bottom: 0.5rem;
+  }
+
+  .v2-poster-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 820px) {
+    .v2-poster-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .v2-poster-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 22rem;
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-radius: var(--v2-radius);
+    border: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-poster-card[hidden] {
+    display: none;
+  }
+
+  .v2-poster-indigo {
+    background-color: var(--v2-indigo);
+    color: var(--v2-paper);
+    border-color: var(--v2-indigo);
+  }
+
+  .v2-poster-teal {
+    background-color: var(--v2-teal);
+    color: var(--v2-paper);
+    border-color: var(--v2-teal);
+  }
+
+  .v2-poster-paper {
+    background-color: var(--v2-paper-bright);
+    color: var(--v2-ink);
+  }
+
+  .v2-poster-paper-soft {
+    background-color: var(--v2-paper-soft);
+    color: var(--v2-ink);
+  }
+
+  .v2-poster-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .v2-poster-glyph {
+    font-family: var(--v2-font-body);
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 0.72;
+    color: var(--v2-vermilion);
+    user-select: none;
+  }
+
+  .v2-poster-indigo .v2-poster-glyph,
+  .v2-poster-teal .v2-poster-glyph {
+    color: var(--v2-marigold);
+  }
+
+  .v2-poster-meta {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.78;
+  }
+
+  .v2-poster-quote {
+    margin: 1.5rem 0 2rem;
+    font-family: var(--v2-font-body);
+    font-style: italic;
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    line-height: 1.48;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  .v2-poster-bottom {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--v2-rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .v2-poster-indigo .v2-poster-bottom,
+  .v2-poster-teal .v2-poster-bottom {
+    border-top-color: var(--v2-rule-light);
+  }
+
+  .v2-poster-attrib {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .v2-poster-author {
+    font-family: var(--v2-font-display);
+    font-size: 0.96875rem;
+    font-weight: 700;
+  }
+
+  .v2-poster-role,
+  .v2-poster-source {
+    font-family: var(--v2-font-body);
+    font-size: 0.875rem;
+    opacity: 0.8;
+  }
+
+  .v2-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--v2-radius);
+    font-family: var(--v2-font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: transparent;
+    color: var(--v2-ink);
+    border: 1px solid var(--v2-rule-strong);
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .v2-copy-btn:hover {
+    background-color: var(--v2-ink);
+    border-color: var(--v2-ink);
+    color: var(--v2-paper);
+  }
+
+  .v2-copy-btn.is-copied {
+    background-color: var(--v2-teal);
+    border-color: var(--v2-teal);
+    color: var(--v2-paper);
+  }
+
+  .v2-poster-indigo .v2-copy-btn,
+  .v2-poster-teal .v2-copy-btn {
+    color: var(--v2-paper);
+    border-color: rgba(244, 244, 239, 0.45);
+  }
+
+  .v2-poster-indigo .v2-copy-btn:hover,
+  .v2-poster-teal .v2-copy-btn:hover {
+    background-color: var(--v2-paper);
+    border-color: var(--v2-paper);
+    color: var(--v2-ink);
+  }
+
+  .v2-poster-indigo .v2-copy-btn.is-copied,
+  .v2-poster-teal .v2-copy-btn.is-copied {
+    background-color: var(--v2-marigold);
+    border-color: var(--v2-marigold);
+    color: var(--v2-ink);
+  }
+
+  .v2-empty-state {
+    margin-top: 2rem;
+    padding: 2rem;
+    border: 1px solid var(--v2-rule-strong);
+    background-color: var(--v2-paper-soft);
+    font-family: var(--v2-font-body);
+    font-style: italic;
+    color: var(--v2-ink-muted);
+    text-align: center;
+  }
+
+  .v2-quotes-footer-cta {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--v2-rule-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 1.0625rem;
+    color: var(--v2-ink-muted);
+  }
+</style>

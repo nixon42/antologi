@@ -1,0 +1,189 @@
+---
+import '../styles/v2.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'karya' | 'panggung' | 'quotes' | 'tentang' | 'kirim';
+}
+
+const {
+  title = "Ruang Sastra — SMPI Yambu'ul Qur'an (v2)",
+  description = "Riso Zine & Buku Saku Sastra SMPI Yambu'ul Qur'an. Arsip karya tulis ilmiah, puisi, cerpen, antologi, naskah drama, dan kutipan pilihan santri.",
+  active = 'home',
+} = Astro.props;
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const navItems = [
+  { key: 'karya', label: 'Karya', href: `${basePath}/v2/karya` },
+  { key: 'panggung', label: 'Panggung', href: `${basePath}/v2/panggung` },
+  { key: 'quotes', label: 'Quotes', href: `${basePath}/v2/quotes` },
+  { key: 'tentang', label: 'Tentang', href: `${basePath}/v2/tentang` },
+] as const;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400;1,7..72,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="v2-body">
+    <a class="v2-skip-link" href="#konten-utama">Lewati ke konten utama</a>
+
+    <!-- Slim Editorial Masthead -->
+    <header class="v2-header">
+      <div class="v2-container v2-header-inner">
+        <a
+          href={`${basePath}/v2/`}
+          class="v2-brand"
+          aria-label="Ruang Sastra Beranda v2"
+        >
+          <span class="v2-brand-stamp" aria-hidden="true">YQ</span>
+          <span class="v2-brand-name">Ruang Sastra</span>
+        </a>
+
+        <nav class="v2-nav" aria-label="Navigasi utama">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              class={`v2-nav-link ${active === item.key ? 'is-active' : ''}`}
+              aria-current={active === item.key ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="v2-header-actions">
+          <a href={`${basePath}/`} class="v2-compare-link">← Lihat v1</a>
+          <a
+            href={`${basePath}/v2/kirim`}
+            class={`v2-btn v2-btn-sm ${active === 'kirim' ? 'v2-btn-dark' : 'v2-btn-indigo'}`}
+            aria-current={active === 'kirim' ? 'page' : undefined}
+          >
+            Kirim Karya
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="v2-menu-toggle"
+          id="v2-menu-btn"
+          aria-expanded="false"
+          aria-controls="v2-mobile-drawer"
+          aria-label="Buka menu navigasi"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="v2-mobile-drawer" id="v2-mobile-drawer" aria-hidden="true">
+        <div class="v2-container">
+          <nav class="v2-mobile-nav" aria-label="Navigasi seluler">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                class={active === item.key ? 'is-active' : ''}
+                aria-current={active === item.key ? 'page' : undefined}
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </nav>
+          <div class="v2-mobile-actions">
+            <a href={`${basePath}/v2/kirim`} class="v2-btn v2-btn-indigo">
+              Kirim Karya
+            </a>
+            <a href={`${basePath}/`} class="v2-compare-link">← Lihat v1</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="konten-utama">
+      <slot />
+    </main>
+
+    <!-- Clean Colophon Footer -->
+    <footer class="v2-footer">
+      <div class="v2-container">
+        <div class="v2-footer-top">
+          <div>
+            <a href={`${basePath}/v2/`} class="v2-footer-brand">
+              <span class="v2-brand-stamp" aria-hidden="true">YQ</span>
+              <span class="v2-brand-name">Ruang Sastra</span>
+            </a>
+            <p class="v2-footer-about">
+              Portal publikasi sastra, seni peran, dan karya ilmiah santri
+              SMPI Yambu'ul Qur'an. Edisi antarmuka v2 bergaya Riso Zine & Buku
+              Saku Sastra.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="v2-footer-heading">Jelajah</h3>
+            <ul class="v2-footer-links">
+              <li><a href={`${basePath}/v2/karya`}>Pojok Baca</a></li>
+              <li><a href={`${basePath}/v2/panggung`}>Panggung Teater</a></li>
+              <li><a href={`${basePath}/v2/quotes`}>Quotes Sastra</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="v2-footer-heading">Redaksi</h3>
+            <ul class="v2-footer-links">
+              <li><a href={`${basePath}/v2/kirim`}>Kirim Karya</a></li>
+              <li><a href={`${basePath}/v2/tentang`}>Tentang Kami</a></li>
+              <li><a href={`${basePath}/`}>Versi Sebelumnya (v1)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="v2-footer-bottom">
+          <span>© 2026 Ruang Sastra — SMPI Yambu'ul Qur'an</span>
+          <a href={`${basePath}/`}>Kembali ke v1 →</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const menuBtn = document.getElementById('v2-menu-btn');
+        const drawer = document.getElementById('v2-mobile-drawer');
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = drawer.classList.toggle('is-open');
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+            drawer.setAttribute('aria-hidden', String(!isOpen));
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

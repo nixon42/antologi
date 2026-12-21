@@ -1,0 +1,556 @@
+---
+import { getCollection } from 'astro:content';
+import V2Layout from '../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allKarya = await getCollection('karya');
+
+const dramaEntries = allKarya
+  .filter((k) => k.data.category === 'drama')
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const puisiEntries = allKarya
+  .filter((k) => k.data.category === 'puisi')
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+
+const featuredDrama = dramaEntries[0];
+const featuredPuisi = puisiEntries[0];
+const archiveEntries = [...dramaEntries, ...puisiEntries];
+
+function getStageArt(category: string): { src: string; bg: string; alt: string } {
+  if (category === 'drama') {
+    return {
+      src: `${basePath}/images/v2/cat-drama.png`,
+      bg: '#192c57',
+      alt: 'Ilustrasi risograf panggung teater, tirai merah, kursi kayu, dan sorotan lampu',
+    };
+  }
+  return {
+    src: `${basePath}/images/v2/cat-puisi.png`,
+    bg: '#162857',
+    alt: 'Ilustrasi risograf pena tinta yang berubah menjadi gelombang nada dan burung kertas',
+  };
+}
+
+function formatDateID(date: Date): string {
+  return date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+---
+
+<V2Layout
+  title="Panggung Sastra — Ruang Sastra SMPI YQ"
+  description="Etalase naskah drama teater satu babak dan musikalisasi puisi karya siswa serta sanggar seni SMPI Yambu'ul Qur'an."
+  active="panggung"
+>
+  <section class="v2-stage-head">
+    <div class="v2-container">
+      <h1 class="v2-stage-title">Panggung &amp; Suara</h1>
+      <p class="v2-stage-lead">
+        Tempat kata-kata meninggalkan halaman kertas untuk dihidupkan lewat peran teater, tata lampu panggung, dan alunan musikalisasi puisi santri.
+      </p>
+      <div class="v2-stage-metrics">
+        <span>{dramaEntries.length} Naskah Drama</span>
+        <span aria-hidden="true">·</span>
+        <span>{puisiEntries.length} Puisi &amp; Prosa</span>
+        <span aria-hidden="true">·</span>
+        <span>{archiveEntries.length} Arsip Panggung</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-container">
+      <div class="v2-split-grid">
+        {featuredDrama && (
+          <article class="v2-panel v2-panel-teal">
+            <div class="v2-panel-media v2-art-navy-alt">
+              <img
+                src={`${basePath}/images/v2/cat-drama.png`}
+                alt={getStageArt('drama').alt}
+                width="800"
+                height="600"
+                loading="eager"
+              />
+            </div>
+            <div class="v2-panel-body">
+              <div class="v2-panel-meta">
+                <span>Naskah Drama</span>
+                {featuredDrama.data.duration && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span>{featuredDrama.data.duration}</span>
+                  </>
+                )}
+              </div>
+              <h2 class="v2-panel-title">{featuredDrama.data.title}</h2>
+              <p class="v2-panel-desc">{featuredDrama.data.description}</p>
+
+              {featuredDrama.data.stageSetting && (
+                <div class="v2-stage-detail">
+                  <h3 class="v2-stage-subhead">Latar Panggung</h3>
+                  <p class="v2-stage-copy">{featuredDrama.data.stageSetting}</p>
+                </div>
+              )}
+
+              {featuredDrama.data.characters && featuredDrama.data.characters.length > 0 && (
+                <div class="v2-stage-detail">
+                  <h3 class="v2-stage-subhead">Daftar Tokoh ({featuredDrama.data.characters.length})</h3>
+                  <ul class="v2-cast-list">
+                    {featuredDrama.data.characters.map((char) => (
+                      <li>{char}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div class="v2-panel-footer">
+                <a href={`${basePath}/v2/karya/${featuredDrama.id}`} class="v2-btn v2-btn-light">
+                  <span>Baca Naskah Lengkap</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+                <span class="v2-panel-meta">{featuredDrama.data.author}</span>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {featuredPuisi && (
+          <article class="v2-panel v2-panel-paper">
+            <div class="v2-panel-media">
+              <img
+                src={`${basePath}/images/v2/cat-puisi.png`}
+                alt={getStageArt('puisi').alt}
+                width="800"
+                height="600"
+                loading="eager"
+              />
+            </div>
+            <div class="v2-panel-body">
+              <div class="v2-panel-meta">
+                <span>Puisi &amp; Prosa</span>
+                {featuredPuisi.data.verseForm && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span>{featuredPuisi.data.verseForm}</span>
+                  </>
+                )}
+                {featuredPuisi.data.readingTime && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span>{featuredPuisi.data.readingTime} mnt</span>
+                  </>
+                )}
+              </div>
+              <h2 class="v2-panel-title">{featuredPuisi.data.title}</h2>
+              <p class="v2-panel-desc">{featuredPuisi.data.description}</p>
+
+              <div class="v2-stage-detail v2-stage-detail-paper">
+                <h3 class="v2-stage-subhead v2-stage-subhead-dark">Penyair</h3>
+                <p class="v2-stage-copy v2-stage-copy-dark">
+                  <strong>{featuredPuisi.data.author}</strong>
+                  {featuredPuisi.data.authorGrade ? ` — ${featuredPuisi.data.authorGrade}` : ''}
+                </p>
+              </div>
+
+              {featuredPuisi.data.audioUrl && (
+                <div class="v2-stage-audio">
+                  <div class="v2-audio-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M9 18V5l12-2v13"></path>
+                      <circle cx="6" cy="18" r="3"></circle>
+                      <circle cx="18" cy="16" r="3"></circle>
+                    </svg>
+                    <span>Rekaman Musikalisasi Puisi</span>
+                  </div>
+                  <audio controls preload="none" class="v2-audio-player">
+                    <source src={featuredPuisi.data.audioUrl} type="audio/mpeg" />
+                    Peramban Anda tidak mendukung pemutar audio.
+                  </audio>
+                </div>
+              )}
+
+              <div class="v2-panel-footer">
+                <a href={`${basePath}/v2/karya/${featuredPuisi.id}`} class="v2-btn v2-btn-indigo">
+                  <span>Buka Bait &amp; Audio</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+                <a href={`${basePath}/v2/karya?category=puisi`} class="v2-inline-link">
+                  Lihat semua puisi
+                </a>
+              </div>
+            </div>
+          </article>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-band-indigo">
+    <div class="v2-container">
+      <div class="v2-tradition-grid">
+        <div>
+          <h2 class="v2-band-title">Tradisi Teater &amp; Musikalisasi Santri</h2>
+          <p class="v2-tradition-lead">
+            Di SMPI Yambu'ul Qur'an, sastra tidak berhenti sebagai catatan di buku tulis. Setiap semester, sanggar seni mengubah naskah lakon dan bait puisi pilihan menjadi pertunjukan panggung—melatih keberanian bersuara, kepekaan rasa, serta kerja kolektif lintas kelas.
+          </p>
+          <div class="v2-tradition-actions">
+            <a href={`${basePath}/v2/kirim`} class="v2-btn v2-btn-light">
+              <span>Kirim Naskah Panggung</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href={`${basePath}/v2/karya?category=drama`} class="v2-btn v2-btn-quiet-light">
+              Arsip Naskah Drama
+            </a>
+          </div>
+        </div>
+
+        <ol class="v2-tradition-steps">
+          <li>
+            <span class="v2-step-num">01</span>
+            <div>
+              <h3>Penulisan &amp; Kurasi Lakon</h3>
+              <p>Santri menyusun naskah satu babak lengkap dengan karakter, properti, dan petunjuk panggung bersama pembina sastra.</p>
+            </div>
+          </li>
+          <li>
+            <span class="v2-step-num">02</span>
+            <div>
+              <h3>Bedah Bait &amp; Aransemen</h3>
+              <p>Puisi pilihan diolah menjadi deklamasi berirama dengan iringan akustik sederhana untuk menghidupkan suasana teks.</p>
+            </div>
+          </li>
+          <li>
+            <span class="v2-step-num">03</span>
+            <div>
+              <h3>Dokumentasi Terbuka</h3>
+              <p>Naskah final dan rekaman suara diarsipkan di Ruang Sastra agar dapat dipelajari serta dipentaskan kembali angkatan berikutnya.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {archiveEntries.length > 0 && (
+    <section class="v2-section">
+      <div class="v2-container">
+        <div class="v2-section-head">
+          <h2 class="v2-section-title">Indeks Karya Panggung</h2>
+          <a href={`${basePath}/v2/karya`} class="v2-inline-link">
+            <span>Jelajahi semua kategori</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="v2-archive-list">
+          {archiveEntries.map((item) => {
+            const art = getStageArt(item.data.category);
+            return (
+              <a href={`${basePath}/v2/karya/${item.id}`} class="v2-archive-row">
+                <div class="v2-archive-thumb" style={`background-color: ${art.bg};`}>
+                  <img src={art.src} alt={art.alt} width="400" height="300" loading="lazy" />
+                </div>
+                <div class="v2-archive-info">
+                  <div class="v2-meta-line">
+                    <span>{item.data.categoryLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatDateID(item.data.publishDate)}</span>
+                    {item.data.duration && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{item.data.duration}</span>
+                      </>
+                    )}
+                    {item.data.audioUrl && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>Termasuk Audio</span>
+                      </>
+                    )}
+                  </div>
+                  <h3 class="v2-archive-title">{item.data.title}</h3>
+                  <p class="v2-archive-desc">{item.data.description}</p>
+                  <p class="v2-archive-author">{item.data.author}</p>
+                </div>
+                <span class="v2-archive-cta" aria-hidden="true">Baca →</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+</V2Layout>
+
+<style>
+  .v2-stage-head {
+    padding-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-stage-title {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 800;
+    color: var(--v2-ink);
+    line-height: 1.05;
+  }
+
+  .v2-stage-lead {
+    margin-top: 1.125rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .v2-stage-metrics {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-indigo);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-stage-detail {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(244, 244, 239, 0.22);
+  }
+
+  .v2-stage-detail-paper {
+    border-top-color: var(--v2-rule);
+  }
+
+  .v2-stage-subhead {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--v2-marigold);
+    margin: 0 0 0.5rem;
+  }
+
+  .v2-stage-subhead-dark {
+    color: var(--v2-indigo);
+  }
+
+  .v2-stage-copy {
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: rgba(244, 244, 239, 0.9);
+  }
+
+  .v2-stage-copy-dark {
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-cast-list {
+    margin: 0;
+    padding-left: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(244, 244, 239, 0.9);
+  }
+
+  .v2-stage-audio {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    background-color: var(--v2-paper-soft);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-audio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+    margin-bottom: 0.625rem;
+  }
+
+  .v2-audio-player {
+    width: 100%;
+    height: 2.25rem;
+  }
+
+  .v2-tradition-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .v2-tradition-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .v2-tradition-lead {
+    margin-top: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    color: rgba(244, 244, 239, 0.86);
+    max-width: 52ch;
+  }
+
+  .v2-tradition-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  .v2-tradition-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-tradition-steps li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-step-num {
+    font-family: var(--v2-font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-marigold);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15rem;
+  }
+
+  .v2-tradition-steps h3 {
+    font-family: var(--v2-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--v2-paper);
+  }
+
+  .v2-tradition-steps p {
+    margin-top: 0.375rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    color: rgba(244, 244, 239, 0.82);
+  }
+
+  .v2-archive-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v2-archive-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--v2-rule);
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+  }
+
+  @media (min-width: 720px) {
+    .v2-archive-row {
+      grid-template-columns: 180px minmax(0, 1fr) auto;
+      gap: 1.75rem;
+    }
+  }
+
+  .v2-archive-thumb {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-archive-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .v2-archive-row:hover .v2-archive-thumb img {
+    transform: scale(1.03);
+  }
+
+  .v2-archive-title {
+    margin-top: 0.5rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+    transition: color 0.16s ease;
+  }
+
+  .v2-archive-row:hover .v2-archive-title {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-archive-desc {
+    margin-top: 0.45rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.96875rem;
+    line-height: 1.58;
+    color: var(--v2-ink-muted);
+    max-width: 64ch;
+  }
+
+  .v2-archive-author {
+    margin-top: 0.5rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-ink);
+  }
+
+  .v2-archive-cta {
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+    white-space: nowrap;
+  }
+
+  .v2-archive-row:hover .v2-archive-cta {
+    color: var(--v2-vermilion);
+  }
+</style>

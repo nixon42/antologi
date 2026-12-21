@@ -1,0 +1,571 @@
+---
+import V2Layout from '../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<V2Layout
+  title="Kirim Karya — Ruang Sastra SMPI YQ"
+  description="Formulir pengiriman naskah karya tulis ilmiah, puisi, cerpen, antologi, dan naskah drama siswa SMPI Yambu'ul Qur'an."
+  active="kirim"
+>
+  <section class="v2-submit-head">
+    <div class="v2-container">
+      <h1 class="v2-submit-title">Kirim Naskah</h1>
+      <p class="v2-submit-lead">
+        Kirimkan karya tulis ilmiah, bait puisi, cerpen, antologi, atau naskah drama untuk dikurasi oleh Dewan Redaksi Ruang Sastra SMPI Yambu'ul Qur'an.
+      </p>
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-container">
+      <div class="v2-submit-grid">
+        <form id="v2-submission-form" class="v2-form-card" data-base-path={basePath}>
+          <div
+            id="v2-feedback-box"
+            class="v2-feedback"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <strong id="v2-feedback-title"></strong>
+            <p id="v2-feedback-message"></p>
+            <a id="v2-feedback-link" href={`${basePath}/v2/karya`} class="v2-feedback-link" hidden>
+              Lihat arsip karya →
+            </a>
+          </div>
+
+          <div class="v2-field">
+            <label for="v2-title">Judul Karya *</label>
+            <input
+              type="text"
+              id="v2-title"
+              name="title"
+              required
+              placeholder="Contoh: Lentera di Ujung Serambi"
+            />
+          </div>
+
+          <div class="v2-field-row">
+            <div class="v2-field">
+              <label for="v2-author">Nama Penulis *</label>
+              <input
+                type="text"
+                id="v2-author"
+                name="author"
+                required
+                placeholder="Nama lengkap atau nama pena"
+              />
+            </div>
+
+            <div class="v2-field">
+              <label for="v2-grade">Kelas / Peran *</label>
+              <input
+                type="text"
+                id="v2-grade"
+                name="grade"
+                required
+                placeholder="Contoh: Kelas IX-A"
+              />
+            </div>
+          </div>
+
+          <div class="v2-field-row">
+            <div class="v2-field">
+              <label for="v2-category">Kategori Karya *</label>
+              <select id="v2-category" name="category" required>
+                <option value="cerpen">Cerpen</option>
+                <option value="puisi">Puisi &amp; Prosa</option>
+                <option value="ilmiah">Karya Tulis Ilmiah</option>
+                <option value="drama">Naskah Drama</option>
+                <option value="antologi">Antologi</option>
+              </select>
+            </div>
+
+            <div class="v2-field">
+              <label for="v2-contact">Kontak (Opsional)</label>
+              <input
+                type="text"
+                id="v2-contact"
+                name="contact"
+                placeholder="No. WhatsApp atau email aktif"
+              />
+            </div>
+          </div>
+
+          <div class="v2-field">
+            <label for="v2-description">Ringkasan / Sinopsis *</label>
+            <textarea
+              id="v2-description"
+              name="description"
+              rows="2"
+              required
+              placeholder="Tulis 1–2 kalimat gambaran singkat tentang karya Anda."
+            ></textarea>
+          </div>
+
+          <div class="v2-field">
+            <label for="v2-content">Isi Naskah Lengkap *</label>
+            <textarea
+              id="v2-content"
+              name="content"
+              rows="12"
+              required
+              placeholder="Tempel atau tulis naskah lengkap Anda di sini..."
+            ></textarea>
+          </div>
+
+          <div class="v2-field">
+            <label for="v2-cover">Foto Sampul / Ilustrasi (Opsional)</label>
+            <input
+              type="file"
+              id="v2-cover"
+              name="cover"
+              accept="image/*"
+            />
+            <p class="v2-field-hint">
+              Gambar akan dikompresi otomatis sebelum diunggah. Jika koneksi luring, naskah tetap tersimpan aman di peramban Anda.
+            </p>
+            <div id="v2-cover-preview-wrap" class="v2-preview-wrap" hidden>
+              <img id="v2-cover-preview" alt="Pratinjau sampul karya" width="400" height="300" />
+            </div>
+          </div>
+
+          <div class="v2-form-actions">
+            <button type="submit" id="v2-submit-btn" class="v2-btn v2-btn-indigo">
+              <span>Kirim Naskah ke Redaksi</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </button>
+            <a href={`${basePath}/v2/karya`} class="v2-btn v2-btn-outline">
+              Kembali ke Karya
+            </a>
+          </div>
+        </form>
+
+        <aside class="v2-guide-panel" aria-label="Panduan pengiriman naskah">
+          <h2 class="v2-guide-title">Panduan Singkat</h2>
+          <ol class="v2-guide-list">
+            <li>
+              <span class="v2-guide-num">01</span>
+              <p>Pastikan naskah merupakan karya orisinal dan tidak mengandung unsur plagiarisme.</p>
+            </li>
+            <li>
+              <span class="v2-guide-num">02</span>
+              <p>Untuk puisi, pisahkan antar bait dengan satu baris kosong agar mudah ditata.</p>
+            </li>
+            <li>
+              <span class="v2-guide-num">03</span>
+              <p>Untuk naskah drama, tuliskan nama tokoh dengan huruf kapital sebelum dialog.</p>
+            </li>
+            <li>
+              <span class="v2-guide-num">04</span>
+              <p>Setiap kiriman masuk ke antrean kurasi Dewan Redaksi sebelum terbit di katalog.</p>
+            </li>
+          </ol>
+
+          <div class="v2-guide-note">
+            <h3>Penyimpanan Aman</h3>
+            <p>
+              Formulir ini terhubung langsung ke basis data Ruang Sastra dan memiliki cadangan otomatis di <code>localStorage</code> apabila perangkat sedang luring.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</V2Layout>
+
+<script>
+  import { simpanKarya, uploadFotoKarya, getPenulisUser } from '../../lib/appsscript';
+
+  const form = document.getElementById('v2-submission-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('v2-submit-btn') as HTMLButtonElement | null;
+  const feedbackBox = document.getElementById('v2-feedback-box') as HTMLElement | null;
+  const feedbackTitle = document.getElementById('v2-feedback-title') as HTMLElement | null;
+  const feedbackMessage = document.getElementById('v2-feedback-message') as HTMLElement | null;
+  const feedbackLink = document.getElementById('v2-feedback-link') as HTMLAnchorElement | null;
+
+  const inputTitle = document.getElementById('v2-title') as HTMLInputElement | null;
+  const inputAuthor = document.getElementById('v2-author') as HTMLInputElement | null;
+  const inputGrade = document.getElementById('v2-grade') as HTMLInputElement | null;
+  const inputCategory = document.getElementById('v2-category') as HTMLSelectElement | null;
+  const inputContact = document.getElementById('v2-contact') as HTMLInputElement | null;
+  const inputDescription = document.getElementById('v2-description') as HTMLTextAreaElement | null;
+  const inputContent = document.getElementById('v2-content') as HTMLTextAreaElement | null;
+  const inputCover = document.getElementById('v2-cover') as HTMLInputElement | null;
+  const previewWrap = document.getElementById('v2-cover-preview-wrap') as HTMLElement | null;
+  const previewImg = document.getElementById('v2-cover-preview') as HTMLImageElement | null;
+
+  const submitLabelSpan = submitBtn?.querySelector('span') || null;
+  let activePenulisEmail = '';
+
+  function showFeedback(kind: 'success' | 'error' | 'info', title: string, message: string, showLink = false) {
+    if (!feedbackBox || !feedbackTitle || !feedbackMessage) return;
+    feedbackBox.hidden = false;
+    feedbackBox.className = `v2-feedback v2-feedback-${kind}`;
+    feedbackTitle.textContent = title;
+    feedbackMessage.textContent = message;
+    if (feedbackLink) feedbackLink.hidden = !showLink;
+  }
+
+  // Prefill from active writer session if logged in
+  getPenulisUser()
+    .then((penulis) => {
+      if (!penulis) return;
+      activePenulisEmail = penulis.email || '';
+      if (inputAuthor && !inputAuthor.value) inputAuthor.value = penulis.nama || '';
+      if (inputGrade && !inputGrade.value) inputGrade.value = penulis.kelas || '';
+      if (inputContact && !inputContact.value && penulis.kontak) inputContact.value = penulis.kontak;
+    })
+    .catch(() => {});
+
+  // Image preview
+  let currentObjectUrl = '';
+  inputCover?.addEventListener('change', () => {
+    const file = inputCover.files?.[0];
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = '';
+    }
+    if (!file || !previewWrap || !previewImg) {
+      if (previewWrap) previewWrap.hidden = true;
+      return;
+    }
+    currentObjectUrl = URL.createObjectURL(file);
+    previewImg.src = currentObjectUrl;
+    previewWrap.hidden = false;
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const title = inputTitle?.value.trim() || '';
+    const author = inputAuthor?.value.trim() || '';
+    const grade = inputGrade?.value.trim() || '';
+    const category = inputCategory?.value || 'cerpen';
+    const contact = inputContact?.value.trim() || '';
+    const description = inputDescription?.value.trim() || '';
+    const content = inputContent?.value.trim() || '';
+
+    if (!title || !author || !grade || !description || !content) {
+      showFeedback('error', 'Data belum lengkap', 'Mohon isi semua kolom wajib bertanda bintang (*).');
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLabelSpan) submitLabelSpan.textContent = 'Mengirim Naskah...';
+    showFeedback('info', 'Sedang memproses', 'Menyiapkan naskah Anda untuk dikirim ke Dewan Redaksi...');
+
+    try {
+      let coverUrl = '';
+      const coverFile = inputCover?.files?.[0];
+      if (coverFile) {
+        showFeedback('info', 'Mengunggah sampul', 'Mengompresi dan mengunggah gambar sampul...');
+        coverUrl = await uploadFotoKarya(coverFile);
+      }
+
+      const tags: string[] = [];
+      if (contact) tags.push(`Kontak: ${contact}`);
+      if (activePenulisEmail) tags.push(`Email: ${activePenulisEmail}`);
+
+      const res = await simpanKarya({
+        title,
+        author,
+        author_grade: grade,
+        category,
+        description,
+        content,
+        cover_image_url: coverUrl,
+        tags,
+        status: 'menunggu_kurasi',
+      });
+
+      if (res.success) {
+        showFeedback('success', 'Naskah berhasil dikirim', res.message, true);
+        form.reset();
+        if (previewWrap) previewWrap.hidden = true;
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = '';
+        }
+        feedbackBox?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        showFeedback('error', 'Pengiriman gagal', res.message || 'Silakan coba kirim kembali.');
+      }
+    } catch (err: any) {
+      showFeedback(
+        'error',
+        'Terjadi kendala',
+        err?.message || 'Tidak dapat mengirim naskah saat ini. Silakan coba beberapa saat lagi.'
+      );
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabelSpan) submitLabelSpan.textContent = 'Kirim Naskah ke Redaksi';
+    }
+  });
+</script>
+
+<style>
+  .v2-submit-head {
+    padding-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding-bottom: clamp(2rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-submit-title {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 800;
+    color: var(--v2-ink);
+    line-height: 1.05;
+  }
+
+  .v2-submit-lead {
+    margin-top: 1.125rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .v2-submit-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .v2-submit-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    }
+  }
+
+  .v2-form-card {
+    background-color: var(--v2-paper-bright);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+  }
+
+  .v2-field-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .v2-field-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .v2-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .v2-field label {
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-field input,
+  .v2-field select,
+  .v2-field textarea {
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    background-color: var(--v2-paper);
+    color: var(--v2-ink);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    font-family: var(--v2-font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .v2-field input[type='file'] {
+    padding: 0.625rem 0.75rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .v2-field input:focus,
+  .v2-field select:focus,
+  .v2-field textarea:focus {
+    outline: 2px solid var(--v2-indigo);
+    outline-offset: 0;
+    border-color: var(--v2-indigo);
+    background-color: var(--v2-paper-bright);
+  }
+
+  .v2-field-hint {
+    font-family: var(--v2-font-body);
+    font-size: 0.875rem;
+    color: var(--v2-ink-muted);
+    line-height: 1.5;
+  }
+
+  .v2-preview-wrap {
+    margin-top: 0.5rem;
+    max-width: 18rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-paper-soft);
+  }
+
+  .v2-preview-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .v2-form-actions {
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--v2-rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .v2-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .v2-feedback {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    font-family: var(--v2-font-body);
+    font-size: 0.96875rem;
+    line-height: 1.55;
+  }
+
+  .v2-feedback[hidden] {
+    display: none;
+  }
+
+  .v2-feedback strong {
+    display: block;
+    font-family: var(--v2-font-display);
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .v2-feedback p {
+    margin: 0;
+  }
+
+  .v2-feedback-success {
+    background-color: var(--v2-teal);
+    border-color: var(--v2-teal);
+    color: var(--v2-paper);
+  }
+
+  .v2-feedback-error {
+    background-color: var(--v2-vermilion);
+    border-color: var(--v2-vermilion);
+    color: var(--v2-paper);
+  }
+
+  .v2-feedback-info {
+    background-color: var(--v2-paper-soft);
+    border-color: var(--v2-indigo);
+    color: var(--v2-ink);
+  }
+
+  .v2-feedback-link {
+    display: inline-block;
+    margin-top: 0.625rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-paper);
+    text-decoration: underline;
+  }
+
+  .v2-guide-panel {
+    background-color: var(--v2-indigo);
+    color: var(--v2-paper);
+    border: 1px solid var(--v2-indigo);
+    border-radius: var(--v2-radius);
+    padding: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .v2-guide-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--v2-paper);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-guide-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .v2-guide-list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--v2-rule-light);
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgba(244, 244, 239, 0.9);
+  }
+
+  .v2-guide-num {
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-marigold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-guide-note {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-guide-note h3 {
+    font-family: var(--v2-font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--v2-marigold);
+    margin-bottom: 0.5rem;
+  }
+
+  .v2-guide-note p {
+    font-family: var(--v2-font-body);
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: rgba(244, 244, 239, 0.85);
+  }
+
+  .v2-guide-note code {
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-paper);
+  }
+</style>

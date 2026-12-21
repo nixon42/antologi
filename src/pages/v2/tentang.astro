@@ -1,0 +1,378 @@
+---
+import { getCollection } from 'astro:content';
+import V2Layout from '../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allKarya = await getCollection('karya');
+const allQuotes = await getCollection('quotes');
+
+const formatList = [
+  {
+    num: '01',
+    name: 'Karya Tulis Ilmiah',
+    href: `${basePath}/v2/karya?category=ilmiah`,
+    count: allKarya.filter((k) => k.data.category === 'ilmiah').length,
+    desc: 'Riset dan telaah akademik santri lengkap dengan abstrak dwibahasa, kata kunci, pembimbing, serta tautan unduhan PDF.',
+  },
+  {
+    num: '02',
+    name: 'Puisi & Prosa',
+    href: `${basePath}/v2/karya?category=puisi`,
+    count: allKarya.filter((k) => k.data.category === 'puisi').length,
+    desc: 'Sajak, soneta, dan prosa liris yang dirancang tenang dibaca serta dilengkapi pemutar audio musikalisasi puisi.',
+  },
+  {
+    num: '03',
+    name: 'Cerpen',
+    href: `${basePath}/v2/karya?category=cerpen`,
+    count: allKarya.filter((k) => k.data.category === 'cerpen').length,
+    desc: 'Cerita pendek bertutur akrab dengan estimasi waktu baca dan tata tipografi yang nyaman di layar ponsel maupun desktop.',
+  },
+  {
+    num: '04',
+    name: 'Antologi',
+    href: `${basePath}/v2/karya?category=antologi`,
+    count: allKarya.filter((k) => k.data.category === 'antologi').length,
+    desc: 'Himpunan lintas penulis dalam satu edisi tematik lengkap dengan informasi jilid, kurator, dan daftar kontributor.',
+  },
+  {
+    num: '05',
+    name: 'Naskah Drama',
+    href: `${basePath}/v2/karya?category=drama`,
+    count: allKarya.filter((k) => k.data.category === 'drama').length,
+    desc: 'Lakon panggung siap pentas dengan daftar tokoh, durasi pertunjukan, latar adegan, dan arahan lakon yang tegas.',
+  },
+  {
+    num: '06',
+    name: 'Quotes Sastra',
+    href: `${basePath}/v2/quotes`,
+    count: allQuotes.length,
+    desc: 'Aforisme dan mutiara kata pilihan dari arsip Ruang Sastra yang dapat disaring menurut tema dan disalin sekali klik.',
+  },
+];
+---
+
+<V2Layout
+  title="Tentang — Ruang Sastra SMPI YQ"
+  description="Misi literasi, pedagogi penulisan santri, enam format karya sastra, dan kolofon edisi Riso Zine v2 Ruang Sastra SMPI Yambu'ul Qur'an."
+  active="tentang"
+>
+  <section class="v2-about-hero">
+    <div class="v2-container">
+      <div class="v2-about-grid">
+        <div>
+          <h1 class="v2-about-title">Merawat Bahasa, Menumbuhkan Nurani</h1>
+          <p class="v2-about-lead">
+            Ruang Sastra adalah rumah publikasi sastra, seni peran, dan karya tulis ilmiah bagi santri serta dewan guru SMPI Yambu'ul Qur'an. Portal ini hadir agar setiap gagasan yang lahir di serambi madrasah memiliki arsip yang rapi, terbuka, dan berumur panjang.
+          </p>
+          <p class="v2-about-body">
+            Kami percaya literasi tumbuh paling subur ketika membaca dan menulis tidak diperlakukan sebagai tugas sekali lewat. Melalui kurasi redaksi, apresiasi pembaca, dan panggung teater sekolah, setiap naskah mendapat tempat untuk dibaca, didiskusikan, serta diwariskan kepada angkatan berikutnya.
+          </p>
+          <div class="v2-about-actions">
+            <a href={`${basePath}/v2/karya`} class="v2-btn v2-btn-indigo">
+              Jelajahi Arsip Karya
+            </a>
+            <a href={`${basePath}/v2/kirim`} class="v2-btn v2-btn-outline">
+              Kirim Naskah
+            </a>
+          </div>
+        </div>
+
+        <figure class="v2-about-figure">
+          <img
+            src={`${basePath}/images/v2/hero-editorial.png`}
+            alt="Ilustrasi risograf dunia literasi muda: buku terbuka, pena tinta, lentera minyak, dan lembaran puisi"
+            width="800"
+            height="600"
+            loading="eager"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-section">
+    <div class="v2-container">
+      <div class="v2-section-head">
+        <h2 class="v2-section-title">Enam Format Publikasi</h2>
+        <span class="v2-mono-note">{allKarya.length} karya &amp; {allQuotes.length} kutipan terarsip</span>
+      </div>
+
+      <div class="v2-format-grid">
+        {formatList.map((fmt) => (
+          <a href={fmt.href} class="v2-format-card">
+            <div class="v2-format-top">
+              <span class="v2-format-num">{fmt.num}</span>
+              <span class="v2-format-count">{fmt.count} arsip</span>
+            </div>
+            <h3 class="v2-format-name">{fmt.name}</h3>
+            <p class="v2-format-desc">{fmt.desc}</p>
+            <span class="v2-format-link">Buka koleksi →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-band-indigo">
+    <div class="v2-container">
+      <div class="v2-pedagogy-grid">
+        <div>
+          <h2 class="v2-band-title">Pedagogi Literasi</h2>
+          <p class="v2-pedagogy-copy">
+            Program penulisan di SMPI Yambu'ul Qur'an memadukan tradisi keilmuan pesantren dengan kepekaan sastra Indonesia modern. Santri diajak mengamati realitas sekitar, menimbang argumen, lalu menuangkannya dalam bentuk yang paling sesuai—baik laporan riset maupun puisi singkat.
+          </p>
+        </div>
+
+        <dl class="v2-colophon-list">
+          <div>
+            <dt>Edisi Desain</dt>
+            <dd>Riso Zine &amp; Buku Saku Sastra (v2)</dd>
+          </div>
+          <div>
+            <dt>Tipografi</dt>
+            <dd>Bricolage Grotesque, Literata, dan Azeret Mono</dd>
+          </div>
+          <div>
+            <dt>Palet Cetak</dt>
+            <dd>Kertas #f4f4ef, Indigo #162a5a, Vermilion #d94e28, Teal #0f5143, Marigold #e8a825</dd>
+          </div>
+          <div>
+            <dt>Arsitektur</dt>
+            <dd>Astro 5 statis dengan cadangan luring otomatis melalui localStorage</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="v2-compare-strip">
+        <p>Ingin membandingkan tampilan edisi v2 dengan edisi klasik kertas hangat?</p>
+        <a href={`${basePath}/`} class="v2-btn v2-btn-light">
+          Bandingkan dengan v1
+        </a>
+      </div>
+    </div>
+  </section>
+</V2Layout>
+
+<style>
+  .v2-about-hero {
+    padding-top: clamp(2.75rem, 6vw, 4.75rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .v2-about-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .v2-about-title {
+    font-size: clamp(2.25rem, 4.8vw, 3.625rem);
+    font-weight: 800;
+    line-height: 1.06;
+    color: var(--v2-ink);
+    max-width: 15ch;
+  }
+
+  .v2-about-lead {
+    margin-top: 1.5rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--v2-ink);
+    max-width: 52ch;
+  }
+
+  .v2-about-body {
+    margin-top: 1rem;
+    font-family: var(--v2-font-body);
+    font-size: 1rem;
+    line-height: 1.68;
+    color: var(--v2-ink-muted);
+    max-width: 54ch;
+  }
+
+  .v2-about-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  .v2-about-figure {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: #f3f2ed;
+  }
+
+  .v2-about-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .v2-mono-note {
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-format-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--v2-rule-strong);
+    border-left: 1px solid var(--v2-rule-strong);
+  }
+
+  @media (min-width: 680px) {
+    .v2-format-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .v2-format-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .v2-format-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border-right: 1px solid var(--v2-rule-strong);
+    border-bottom: 1px solid var(--v2-rule-strong);
+    text-decoration: none;
+    color: var(--v2-ink);
+    background-color: var(--v2-paper-bright);
+    transition: background-color 0.16s ease;
+  }
+
+  .v2-format-card:hover {
+    background-color: var(--v2-paper-soft);
+  }
+
+  .v2-format-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--v2-font-mono);
+    font-size: 0.78125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-format-num {
+    color: var(--v2-vermilion);
+    font-weight: 600;
+  }
+
+  .v2-format-count {
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-format-name {
+    margin-top: 0.875rem;
+    font-family: var(--v2-font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-format-desc {
+    margin-top: 0.625rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--v2-ink-muted);
+    flex: 1;
+  }
+
+  .v2-format-link {
+    margin-top: 1.25rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+  }
+
+  .v2-format-card:hover .v2-format-link {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-pedagogy-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .v2-pedagogy-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .v2-pedagogy-copy {
+    margin-top: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    color: rgba(244, 244, 239, 0.86);
+    max-width: 50ch;
+  }
+
+  .v2-colophon-list {
+    margin: 0;
+    border-top: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-colophon-list div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--v2-rule-light);
+  }
+
+  .v2-colophon-list dt {
+    font-family: var(--v2-font-mono);
+    font-size: 0.78125rem;
+    color: var(--v2-marigold);
+  }
+
+  .v2-colophon-list dd {
+    margin: 0;
+    font-family: var(--v2-font-body);
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    color: var(--v2-paper);
+  }
+
+  .v2-compare-strip {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--v2-rule-light);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 1.0625rem;
+    color: rgba(244, 244, 239, 0.9);
+  }
+</style>

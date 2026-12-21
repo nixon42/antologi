@@ -1,0 +1,599 @@
+---
+import { getCollection } from 'astro:content';
+import V2Layout from '../../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allKarya = (await getCollection('karya')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+
+const fallbackForCategory = (category: string) =>
+  `${basePath}/images/v2/cat-${category}.png`;
+
+const coverFor = (k: (typeof allKarya)[number]) => {
+  if (k.id === 'lentera-di-pinggir-kota') {
+    return `${basePath}/images/v2/cat-cerpen.png`;
+  }
+  return k.data.coverImage || fallbackForCategory(k.data.category);
+};
+
+const isAltNavy = (category: string) =>
+  category === 'ilmiah' || category === 'drama';
+
+const categories = [
+  { key: 'all', label: 'Semua', count: allKarya.length },
+  {
+    key: 'ilmiah',
+    label: 'Karya Ilmiah',
+    count: allKarya.filter((k) => k.data.category === 'ilmiah').length,
+  },
+  {
+    key: 'puisi',
+    label: 'Puisi & Prosa',
+    count: allKarya.filter((k) => k.data.category === 'puisi').length,
+  },
+  {
+    key: 'cerpen',
+    label: 'Cerpen',
+    count: allKarya.filter((k) => k.data.category === 'cerpen').length,
+  },
+  {
+    key: 'antologi',
+    label: 'Antologi',
+    count: allKarya.filter((k) => k.data.category === 'antologi').length,
+  },
+  {
+    key: 'drama',
+    label: 'Naskah Drama',
+    count: allKarya.filter((k) => k.data.category === 'drama').length,
+  },
+];
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<V2Layout
+  title="Pojok Baca — Ruang Sastra v2"
+  description="Arsip lengkap karya tulis ilmiah, puisi, cerpen, antologi, dan naskah drama santri SMPI Yambu'ul Qur'an."
+  active="karya"
+>
+  <section class="v2-karya-hero">
+    <div class="v2-container">
+      <h1 class="v2-karya-page-title">Pojok Baca</h1>
+      <p class="v2-karya-page-lead">
+        Arsip terkurasi berisi karya tulis ilmiah, puisi dan prosa, cerpen,
+        antologi lintas angkatan, serta naskah drama karya santri SMPI
+        Yambu'ul Qur'an.
+      </p>
+
+      <div class="v2-karya-toolbar">
+        <div
+          class="v2-karya-tabs"
+          role="tablist"
+          aria-label="Filter kategori karya"
+        >
+          {categories.map((cat) => (
+            <button
+              type="button"
+              class="v2-karya-tab"
+              role="tab"
+              data-category={cat.key}
+              aria-selected={cat.key === 'all' ? 'true' : 'false'}
+              aria-pressed={cat.key === 'all' ? 'true' : 'false'}
+            >
+              <span>{cat.label}</span>
+              <span class="v2-karya-tab-count">{pad(cat.count)}</span>
+            </button>
+          ))}
+        </div>
+
+        <label class="v2-karya-search" for="v2-karya-search-input">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            type="search"
+            id="v2-karya-search-input"
+            class="v2-karya-search-input"
+            placeholder="Cari judul, penulis, atau kata kunci..."
+            autocomplete="off"
+          />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-karya-archive" aria-label="Daftar karya">
+    <div class="v2-container">
+      <div class="v2-karya-status-row">
+        <p class="v2-karya-count-status" id="v2-karya-status" aria-live="polite">
+          Menampilkan {allKarya.length} karya
+        </p>
+        <a href={`${basePath}/v2/kirim`} class="v2-inline-link">
+          <span>Kirim Naskah Baru</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="v2-archive-grid" id="v2-archive-grid">
+        {allKarya.map((k) => {
+          const searchHaystack = [
+            k.data.title,
+            k.data.description,
+            k.data.author,
+            k.data.authorGrade || '',
+            k.data.categoryLabel,
+            ...(k.data.tags || []),
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <article
+              class="v2-archive-card"
+              data-category={k.data.category}
+              data-search={searchHaystack}
+            >
+              <a
+                href={`${basePath}/v2/karya/${k.id}`}
+                class="v2-archive-link"
+              >
+                <div
+                  class={`v2-archive-media ${isAltNavy(k.data.category) ? 'v2-art-navy-alt' : ''}`}
+                >
+                  <img
+                    src={coverFor(k)}
+                    alt={k.data.title}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    onerror={`this.onerror=null;this.src='${fallbackForCategory(k.data.category)}';`}
+                  />
+                </div>
+                <div class="v2-archive-body">
+                  <div class="v2-meta-line">
+                    <span>{k.data.categoryLabel}</span>
+                    {k.data.readingTime && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{k.data.readingTime} mnt baca</span>
+                      </>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span>{formatDate(k.data.publishDate)}</span>
+                  </div>
+                  <h2 class="v2-archive-title">{k.data.title}</h2>
+                  <p class="v2-archive-desc">{k.data.description}</p>
+                  <div class="v2-archive-foot">
+                    <span class="v2-archive-author">
+                      {k.data.author}
+                      {k.data.authorGrade ? ` — ${k.data.authorGrade}` : ''}
+                    </span>
+                    <span class="v2-archive-cta" aria-hidden="true">
+                      Baca →
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="v2-archive-empty" id="v2-archive-empty" hidden>
+        <h2 class="v2-archive-empty-title">Tidak ada karya yang cocok.</h2>
+        <p class="v2-archive-empty-desc">
+          Coba ubah kata kunci pencarian atau pilih kategori lain untuk
+          menjelajahi arsip Ruang Sastra.
+        </p>
+        <button
+          type="button"
+          class="v2-btn v2-btn-sm v2-btn-outline"
+          id="v2-reset-filter-btn"
+        >
+          Tampilkan Semua Karya
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const validCategories = ['all', 'ilmiah', 'puisi', 'cerpen', 'antologi', 'drama'];
+      const tabs = Array.from(document.querySelectorAll('.v2-karya-tab'));
+      const cards = Array.from(document.querySelectorAll('.v2-archive-card'));
+      const searchInput = document.getElementById('v2-karya-search-input');
+      const statusEl = document.getElementById('v2-karya-status');
+      const emptyEl = document.getElementById('v2-archive-empty');
+      const gridEl = document.getElementById('v2-archive-grid');
+      const resetBtn = document.getElementById('v2-reset-filter-btn');
+
+      const params = new URLSearchParams(window.location.search);
+      const initialParam = (params.get('category') || 'all').toLowerCase();
+      let activeCategory = validCategories.includes(initialParam)
+        ? initialParam
+        : 'all';
+      let query = '';
+
+      const applyFilters = (syncUrl) => {
+        const q = query.trim().toLowerCase();
+        let visibleCount = 0;
+
+        tabs.forEach((tab) => {
+          const isActive = tab.getAttribute('data-category') === activeCategory;
+          tab.setAttribute('aria-selected', String(isActive));
+          tab.setAttribute('aria-pressed', String(isActive));
+        });
+
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category') || '';
+          const haystack = card.getAttribute('data-search') || '';
+          const matchesCat = activeCategory === 'all' || cat === activeCategory;
+          const matchesQuery = !q || haystack.includes(q);
+          const show = matchesCat && matchesQuery;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (statusEl) {
+          const catLabel =
+            activeCategory === 'all'
+              ? 'semua kategori'
+              : tabs
+                  .find((t) => t.getAttribute('data-category') === activeCategory)
+                  ?.querySelector('span')?.textContent || activeCategory;
+          statusEl.textContent = q
+            ? `Menampilkan ${visibleCount} karya untuk "${query.trim()}"`
+            : `Menampilkan ${visibleCount} karya dalam ${catLabel}`;
+        }
+
+        if (emptyEl && gridEl) {
+          const isEmpty = visibleCount === 0;
+          emptyEl.hidden = !isEmpty;
+          gridEl.style.display = isEmpty ? 'none' : '';
+        }
+
+        if (syncUrl) {
+          const nextUrl = new URL(window.location.href);
+          if (activeCategory === 'all') {
+            nextUrl.searchParams.delete('category');
+          } else {
+            nextUrl.searchParams.set('category', activeCategory);
+          }
+          window.history.replaceState({}, '', nextUrl.toString());
+        }
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCategory = tab.getAttribute('data-category') || 'all';
+          applyFilters(true);
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (event) => {
+          query = event.target.value || '';
+          applyFilters(false);
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          activeCategory = 'all';
+          query = '';
+          if (searchInput) searchInput.value = '';
+          applyFilters(true);
+        });
+      }
+
+      applyFilters(false);
+    })();
+  </script>
+</V2Layout>
+
+<style>
+  .v2-karya-hero {
+    padding-top: clamp(2.5rem, 6vw, 4.25rem);
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--v2-rule-strong);
+    background-color: var(--v2-paper);
+  }
+
+  .v2-karya-page-title {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--v2-ink);
+  }
+
+  .v2-karya-page-lead {
+    margin-top: 1rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.62;
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .v2-karya-toolbar {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+
+  .v2-karya-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .v2-karya-tab {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.75rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--v2-ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: -1px;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .v2-karya-tab:hover {
+    color: var(--v2-ink);
+  }
+
+  .v2-karya-tab[aria-pressed='true'],
+  .v2-karya-tab[aria-selected='true'] {
+    color: var(--v2-indigo);
+    border-bottom-color: var(--v2-vermilion);
+  }
+
+  .v2-karya-tab-count {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-karya-tab[aria-pressed='true'] .v2-karya-tab-count {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-karya-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 20rem;
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.625rem;
+    background-color: var(--v2-paper-bright);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-karya-search:focus-within {
+    border-color: var(--v2-indigo);
+    outline: 2px solid rgba(22, 42, 90, 0.18);
+    outline-offset: 0;
+  }
+
+  .v2-karya-search-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--v2-ink);
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .v2-karya-search-input::placeholder {
+    color: var(--v2-ink-muted);
+    opacity: 0.8;
+  }
+
+  .v2-karya-archive {
+    padding-block: clamp(2.25rem, 5vw, 4rem) clamp(4rem, 7vw, 6rem);
+  }
+
+  .v2-karya-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .v2-karya-count-status {
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-archive-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 720px) {
+    .v2-archive-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.75rem;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .v2-archive-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .v2-archive-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-paper-bright);
+    overflow: hidden;
+    transition: border-color 0.16s ease;
+  }
+
+  .v2-archive-card:hover {
+    border-color: var(--v2-indigo);
+  }
+
+  .v2-archive-card[hidden] {
+    display: none;
+  }
+
+  .v2-archive-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .v2-archive-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-bottom: 1px solid var(--v2-rule);
+    background-color: #162857;
+  }
+
+  .v2-archive-media.v2-art-navy-alt {
+    background-color: #192c57;
+  }
+
+  .v2-archive-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.35s ease;
+  }
+
+  .v2-archive-card:hover .v2-archive-media img {
+    transform: scale(1.03);
+  }
+
+  .v2-archive-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem 1.375rem 1.375rem;
+  }
+
+  .v2-archive-title {
+    margin-top: 0.625rem;
+    font-family: var(--v2-font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--v2-ink);
+    transition: color 0.16s ease;
+  }
+
+  .v2-archive-card:hover .v2-archive-title {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-archive-desc {
+    margin-top: 0.625rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    color: var(--v2-ink-muted);
+    flex: 1;
+  }
+
+  .v2-archive-foot {
+    margin-top: 1.125rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--v2-rule);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .v2-archive-author {
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-ink);
+  }
+
+  .v2-archive-cta {
+    font-family: var(--v2-font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+    white-space: nowrap;
+  }
+
+  .v2-archive-card:hover .v2-archive-cta {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-archive-empty {
+    padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-paper-soft);
+    text-align: center;
+  }
+
+  .v2-archive-empty-title {
+    font-family: var(--v2-font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-archive-empty-desc {
+    margin: 0.625rem auto 1.5rem;
+    font-family: var(--v2-font-body);
+    font-size: 1rem;
+    color: var(--v2-ink-muted);
+    max-width: 46ch;
+  }
+</style>

@@ -1,0 +1,915 @@
+---
+import { getCollection, render } from 'astro:content';
+import V2Layout from '../../../layouts/V2Layout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('karya');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const allKarya = (await getCollection('karya')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+
+const sameCategory = allKarya.filter(
+  (k) => k.id !== entry.id && k.data.category === entry.data.category
+);
+const otherWorks = allKarya.filter(
+  (k) => k.id !== entry.id && k.data.category !== entry.data.category
+);
+const related = [...sameCategory, ...otherWorks].slice(0, 3);
+
+const fallbackForCategory = (category: string) =>
+  `${basePath}/images/v2/cat-${category}.png`;
+
+const coverFor = (k: (typeof allKarya)[number]) => {
+  if (k.id === 'lentera-di-pinggir-kota') {
+    return `${basePath}/images/v2/cat-cerpen.png`;
+  }
+  return k.data.coverImage || fallbackForCategory(k.data.category);
+};
+
+const isAltNavy = (category: string) =>
+  category === 'ilmiah' || category === 'drama';
+
+const formattedDate = entry.data.publishDate.toLocaleDateString('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const pdfHref = entry.data.pdfUrl
+  ? entry.data.pdfUrl.startsWith('http')
+    ? entry.data.pdfUrl
+    : `${basePath}${entry.data.pdfUrl.startsWith('/') ? '' : '/'}${entry.data.pdfUrl}`
+  : '';
+---
+
+<V2Layout
+  title={`${entry.data.title} — Ruang Sastra v2`}
+  description={entry.data.description}
+  active="karya"
+>
+  <article class="v2-reader-article">
+    <header class="v2-reader-header">
+      <div class="v2-container v2-reader-container">
+        <a href={`${basePath}/v2/karya`} class="v2-back-link">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span>Semua Karya</span>
+        </a>
+
+        <div class="v2-reader-meta-top">
+          <span>{entry.data.categoryLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formattedDate}</span>
+          {entry.data.readingTime && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{entry.data.readingTime} menit baca</span>
+            </>
+          )}
+        </div>
+
+        <h1 class="v2-reader-title">{entry.data.title}</h1>
+        <p class="v2-reader-lead">{entry.data.description}</p>
+
+        <div class="v2-reader-byline">
+          <span class="v2-reader-author">{entry.data.author}</span>
+          {entry.data.authorGrade && (
+            <span class="v2-reader-grade">{entry.data.authorGrade}</span>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="v2-container v2-reader-container">
+      <figure
+        class={`v2-reader-figure ${isAltNavy(entry.data.category) ? 'v2-art-navy-alt' : ''}`}
+      >
+        <img
+          src={coverFor(entry)}
+          alt={entry.data.title}
+          width="960"
+          height="720"
+          loading="eager"
+          onerror={`this.onerror=null;this.src='${fallbackForCategory(entry.data.category)}';`}
+        />
+      </figure>
+
+      {/* Category-specific block: Karya Tulis Ilmiah */}
+      {entry.data.category === 'ilmiah' &&
+        (entry.data.abstract ||
+          entry.data.abstractEn ||
+          entry.data.supervisor ||
+          entry.data.keywords?.length ||
+          pdfHref) && (
+          <section class="v2-meta-panel" aria-label="Informasi penelitian ilmiah">
+            <h2 class="v2-meta-panel-title">Ringkasan Penelitian</h2>
+            {entry.data.supervisor && (
+              <p class="v2-meta-supervisor">{entry.data.supervisor}</p>
+            )}
+
+            {entry.data.abstract && (
+              <div class="v2-abstract-block">
+                <h3 class="v2-abstract-heading">Abstrak</h3>
+                <p class="v2-abstract-text">{entry.data.abstract}</p>
+              </div>
+            )}
+
+            {entry.data.abstractEn && (
+              <div class="v2-abstract-block">
+                <h3 class="v2-abstract-heading">Abstract</h3>
+                <p class="v2-abstract-text v2-abstract-italic">
+                  {entry.data.abstractEn}
+                </p>
+              </div>
+            )}
+
+            {entry.data.keywords && entry.data.keywords.length > 0 && (
+              <div class="v2-keywords-row">
+                <span class="v2-keywords-label">Kata kunci:</span>
+                <span class="v2-keywords-list">
+                  {entry.data.keywords.join(', ')}
+                </span>
+              </div>
+            )}
+
+            {pdfHref && (
+              <div class="v2-meta-actions">
+                <a
+                  href={pdfHref}
+                  class="v2-btn v2-btn-sm v2-btn-indigo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="square"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 15v4H3v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Unduh Naskah PDF</span>
+                </a>
+              </div>
+            )}
+          </section>
+        )}
+
+      {/* Category-specific block: Puisi & Prosa */}
+      {entry.data.category === 'puisi' &&
+        (entry.data.audioUrl || entry.data.verseForm) && (
+          <section class="v2-meta-panel v2-audio-panel" aria-label="Audio pembacaan puisi">
+            <div class="v2-audio-head">
+              <h2 class="v2-meta-panel-title">Rekaman Pembacaan</h2>
+              {entry.data.verseForm && (
+                <span class="v2-mono-note">{entry.data.verseForm}</span>
+              )}
+            </div>
+            {entry.data.audioUrl && (
+              <audio
+                class="v2-audio-player"
+                controls
+                preload="metadata"
+                src={entry.data.audioUrl}
+              >
+                Peramban Anda tidak mendukung pemutar audio HTML5.
+              </audio>
+            )}
+          </section>
+        )}
+
+      {/* Category-specific block: Antologi */}
+      {entry.data.category === 'antologi' &&
+        (entry.data.volume ||
+          entry.data.curator ||
+          entry.data.contributors?.length) && (
+          <section class="v2-meta-panel" aria-label="Data penerbitan antologi">
+            <h2 class="v2-meta-panel-title">Informasi Jilid</h2>
+            <dl class="v2-meta-dl">
+              {entry.data.volume && (
+                <div>
+                  <dt>Edisi</dt>
+                  <dd>{entry.data.volume}</dd>
+                </div>
+              )}
+              {entry.data.curator && (
+                <div>
+                  <dt>Kurator</dt>
+                  <dd>{entry.data.curator}</dd>
+                </div>
+              )}
+            </dl>
+            {entry.data.contributors && entry.data.contributors.length > 0 && (
+              <div class="v2-list-block">
+                <h3 class="v2-abstract-heading">Kontributor</h3>
+                <ul class="v2-clean-list">
+                  {entry.data.contributors.map((name) => (
+                    <li>{name}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
+      {/* Category-specific block: Naskah Drama */}
+      {entry.data.category === 'drama' &&
+        (entry.data.duration ||
+          entry.data.stageSetting ||
+          entry.data.characters?.length) && (
+          <section class="v2-meta-panel v2-drama-panel" aria-label="Catatan pementasan drama">
+            <h2 class="v2-meta-panel-title">Catatan Pementasan</h2>
+            {entry.data.duration && (
+              <p class="v2-meta-supervisor">Durasi: {entry.data.duration}</p>
+            )}
+            {entry.data.stageSetting && (
+              <div class="v2-abstract-block">
+                <h3 class="v2-abstract-heading">Latar Panggung</h3>
+                <p class="v2-abstract-text">{entry.data.stageSetting}</p>
+              </div>
+            )}
+            {entry.data.characters && entry.data.characters.length > 0 && (
+              <div class="v2-list-block">
+                <h3 class="v2-abstract-heading">Daftar Tokoh</h3>
+                <ul class="v2-clean-list">
+                  {entry.data.characters.map((char) => (
+                    <li>{char}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
+      {/* Prose Body */}
+      <div class="v2-reader-prose">
+        <Content />
+      </div>
+
+      {/* Tags & Interactive Apresiasi */}
+      <footer class="v2-reader-footer">
+        <div class="v2-apresiasi-box">
+          <div>
+            <p class="v2-apresiasi-heading">Sukai karya ini?</p>
+            <p class="v2-apresiasi-note">
+              Berikan apresiasi pembaca untuk menyemangati penulis santri.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="v2-apresiasi-btn"
+            class="v2-btn v2-btn-outline v2-apresiasi-btn"
+            data-karya-id={entry.id}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
+              <path d="M12 21s-7-4.5-9.5-8.5C.6 9.4 2.4 5 6.5 5c2.2 0 3.7 1.1 4.5 2.4h2C13.8 6.1 15.3 5 17.5 5 21.6 5 23.4 9.4 21.5 12.5 19 16.5 12 21 12 21z" />
+            </svg>
+            <span id="v2-apresiasi-label">Beri Apresiasi</span>
+            <span class="v2-apresiasi-count" id="v2-apresiasi-count">—</span>
+          </button>
+        </div>
+
+        {entry.data.tags && entry.data.tags.length > 0 && (
+          <div class="v2-tags-line">
+            <span class="v2-keywords-label">Topik:</span>
+            <span class="v2-keywords-list">{entry.data.tags.join(' · ')}</span>
+          </div>
+        )}
+      </footer>
+    </div>
+  </article>
+
+  {/* Related works */}
+  {related.length > 0 && (
+    <section class="v2-related-band" aria-labelledby="judul-terkait">
+      <div class="v2-container">
+        <div class="v2-section-head">
+          <h2 id="judul-terkait" class="v2-section-title">
+            Baca Juga
+          </h2>
+          <a href={`${basePath}/v2/karya`} class="v2-inline-link">
+            <span>Semua karya</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="v2-related-grid">
+          {related.map((other) => (
+            <a
+              href={`${basePath}/v2/karya/${other.id}`}
+              class="v2-related-card"
+            >
+              <div
+                class={`v2-related-media ${isAltNavy(other.data.category) ? 'v2-art-navy-alt' : ''}`}
+              >
+                <img
+                  src={coverFor(other)}
+                  alt={other.data.title}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  onerror={`this.onerror=null;this.src='${fallbackForCategory(other.data.category)}';`}
+                />
+              </div>
+              <div class="v2-related-body">
+                <div class="v2-meta-line">
+                  <span>{other.data.categoryLabel}</span>
+                  {other.data.readingTime && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{other.data.readingTime} mnt</span>
+                    </>
+                  )}
+                </div>
+                <h3 class="v2-related-title">{other.data.title}</h3>
+                <p class="v2-related-author">{other.data.author}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <script>
+    import { getApresiasiCount, tambahApresiasi } from '../../../lib/appsscript';
+
+    const btn = document.getElementById('v2-apresiasi-btn') as HTMLButtonElement | null;
+    const countEl = document.getElementById('v2-apresiasi-count');
+    const labelEl = document.getElementById('v2-apresiasi-label');
+
+    if (btn && countEl) {
+      const karyaId = btn.dataset.karyaId || '';
+      if (karyaId) {
+        getApresiasiCount(karyaId)
+          .then((count) => {
+            countEl.textContent = String(count);
+          })
+          .catch(() => {
+            try {
+              const local = localStorage.getItem(`rs_apresiasi_${karyaId}`);
+              countEl.textContent = local || '0';
+            } catch {
+              countEl.textContent = '0';
+            }
+          });
+
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const next = await tambahApresiasi(karyaId);
+            countEl.textContent = String(next);
+            btn.classList.add('is-clapped');
+            if (labelEl) labelEl.textContent = 'Terima Kasih';
+          } catch {
+            const current = parseInt(countEl.textContent || '0', 10) || 0;
+            const next = current + 1;
+            countEl.textContent = String(next);
+            try {
+              localStorage.setItem(`rs_apresiasi_${karyaId}`, String(next));
+            } catch {}
+          } finally {
+            setTimeout(() => {
+              btn.disabled = false;
+            }, 300);
+          }
+        });
+      }
+    }
+  </script>
+</V2Layout>
+
+<style>
+  .v2-reader-article {
+    padding-bottom: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .v2-reader-header {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+    padding-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-bottom: 1px solid var(--v2-rule);
+    background-color: var(--v2-paper);
+  }
+
+  .v2-reader-container {
+    max-width: 780px;
+  }
+
+  .v2-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .v2-back-link:hover {
+    color: var(--v2-vermilion);
+    border-bottom-color: var(--v2-vermilion);
+  }
+
+  .v2-reader-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--v2-font-mono);
+    font-size: 0.8125rem;
+    color: var(--v2-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v2-reader-title {
+    margin-top: 0.875rem;
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+    color: var(--v2-ink);
+  }
+
+  .v2-reader-lead {
+    margin-top: 1.125rem;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.7vw, 1.25rem);
+    line-height: 1.58;
+    color: var(--v2-ink-muted);
+    max-width: 62ch;
+  }
+
+  .v2-reader-byline {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .v2-reader-author {
+    font-family: var(--v2-font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-reader-grade {
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-reader-figure {
+    margin: clamp(1.75rem, 4vw, 2.75rem) 0 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: #162857;
+  }
+
+  .v2-reader-figure.v2-art-navy-alt {
+    background-color: #192c57;
+  }
+
+  .v2-reader-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Category-specific Metadata Panels */
+  .v2-meta-panel {
+    margin-top: 2rem;
+    padding: clamp(1.25rem, 3vw, 1.875rem);
+    background-color: var(--v2-paper-soft);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-audio-panel {
+    background-color: var(--v2-paper-bright);
+    border-color: var(--v2-indigo);
+  }
+
+  .v2-drama-panel {
+    background-color: var(--v2-paper-soft);
+  }
+
+  .v2-audio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .v2-meta-panel-title {
+    font-family: var(--v2-font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-mono-note {
+    font-family: var(--v2-font-mono);
+    font-size: 0.78125rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-meta-supervisor {
+    margin-top: 0.5rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-abstract-block,
+  .v2-list-block {
+    margin-top: 1.125rem;
+  }
+
+  .v2-abstract-heading {
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--v2-indigo);
+    margin-bottom: 0.4rem;
+  }
+
+  .v2-abstract-text {
+    font-family: var(--v2-font-body);
+    font-size: 0.96875rem;
+    line-height: 1.68;
+    color: var(--v2-ink);
+  }
+
+  .v2-abstract-italic {
+    font-style: italic;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-keywords-row {
+    margin-top: 1.125rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--v2-rule);
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-keywords-label {
+    font-family: var(--v2-font-display);
+    font-weight: 600;
+    color: var(--v2-ink);
+    margin-right: 0.35rem;
+  }
+
+  .v2-keywords-list {
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-meta-actions {
+    margin-top: 1.25rem;
+  }
+
+  .v2-audio-player {
+    width: 100%;
+    height: 44px;
+    accent-color: var(--v2-indigo);
+  }
+
+  .v2-meta-dl {
+    margin: 0.875rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.875rem 1.5rem;
+  }
+
+  .v2-meta-dl dt {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-meta-dl dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--v2-font-display);
+    font-size: 0.96875rem;
+    font-weight: 600;
+    color: var(--v2-ink);
+  }
+
+  .v2-clean-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.96875rem;
+    line-height: 1.65;
+    color: var(--v2-ink);
+  }
+
+  /* Editorial Reading Prose (max-width 70ch) */
+  .v2-reader-prose {
+    margin-top: clamp(2rem, 4.5vw, 3rem);
+    max-width: 70ch;
+    font-family: var(--v2-font-body);
+    font-size: clamp(1.0625rem, 1.35vw, 1.15625rem);
+    line-height: 1.82;
+    color: var(--v2-ink);
+  }
+
+  .v2-reader-prose :global(h2) {
+    margin-top: 2.5rem;
+    margin-bottom: 0.875rem;
+    font-family: var(--v2-font-display);
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--v2-ink);
+  }
+
+  .v2-reader-prose :global(h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.625rem;
+    font-family: var(--v2-font-display);
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--v2-indigo);
+  }
+
+  .v2-reader-prose :global(p) {
+    margin-bottom: 1.25rem;
+  }
+
+  .v2-reader-prose :global(blockquote) {
+    margin: 1.75rem 0;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 1px solid var(--v2-vermilion);
+    font-style: italic;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-reader-prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .v2-reader-prose :global(ul),
+  .v2-reader-prose :global(ol) {
+    margin: 1rem 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .v2-reader-prose :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .v2-reader-prose :global(hr) {
+    margin: 2.25rem 0;
+    border: 0;
+    border-top: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-reader-prose :global(.fleuron-divider) {
+    margin: 2rem 0;
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--v2-vermilion);
+    line-height: 1;
+  }
+
+  .v2-reader-prose :global(.poetry-stanza) {
+    margin: 1.75rem 0;
+    white-space: pre-line;
+    font-style: normal;
+    line-height: 1.9;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-reader-prose :global(.drama-script) {
+    margin: 1.75rem 0;
+    padding: 1.25rem 1.5rem;
+    background-color: var(--v2-paper-soft);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-reader-prose :global(.drama-speaker) {
+    margin-top: 1.25rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--v2-indigo);
+  }
+
+  .v2-reader-prose :global(.drama-speaker:first-child) {
+    margin-top: 0;
+  }
+
+  .v2-reader-prose :global(.drama-direction) {
+    margin-top: 0.15rem;
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-reader-prose :global(.drama-line) {
+    margin-top: 0.3rem;
+    color: var(--v2-ink);
+    line-height: 1.7;
+  }
+
+  /* Reader Footer / Apresiasi */
+  .v2-reader-footer {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--v2-rule-strong);
+    max-width: 70ch;
+  }
+
+  .v2-apresiasi-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background-color: var(--v2-paper-soft);
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-apresiasi-heading {
+    font-family: var(--v2-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-apresiasi-note {
+    margin-top: 0.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-apresiasi-btn {
+    border-color: var(--v2-indigo);
+    color: var(--v2-indigo);
+  }
+
+  .v2-apresiasi-btn:hover,
+  .v2-apresiasi-btn.is-clapped {
+    background-color: var(--v2-vermilion);
+    border-color: var(--v2-vermilion);
+    color: var(--v2-paper);
+  }
+
+  .v2-apresiasi-count {
+    font-family: var(--v2-font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    padding-left: 0.5rem;
+    border-left: 1px solid currentColor;
+  }
+
+  .v2-tags-line {
+    margin-top: 1.25rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.9375rem;
+  }
+
+  /* Related Works Band */
+  .v2-related-band {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    background-color: var(--v2-paper-soft);
+    border-top: 1px solid var(--v2-rule);
+  }
+
+  .v2-related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .v2-related-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .v2-related-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--v2-rule-strong);
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-paper-bright);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.16s ease;
+  }
+
+  .v2-related-card:hover {
+    border-color: var(--v2-indigo);
+  }
+
+  .v2-related-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-bottom: 1px solid var(--v2-rule);
+    background-color: #162857;
+  }
+
+  .v2-related-media.v2-art-navy-alt {
+    background-color: #192c57;
+  }
+
+  .v2-related-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.35s ease;
+  }
+
+  .v2-related-card:hover .v2-related-media img {
+    transform: scale(1.03);
+  }
+
+  .v2-related-body {
+    padding: 1.125rem 1.25rem 1.25rem;
+  }
+
+  .v2-related-title {
+    margin-top: 0.45rem;
+    font-family: var(--v2-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--v2-ink);
+    transition: color 0.16s ease;
+  }
+
+  .v2-related-card:hover .v2-related-title {
+    color: var(--v2-vermilion);
+  }
+
+  .v2-related-author {
+    margin-top: 0.4rem;
+    font-family: var(--v2-font-body);
+    font-size: 0.875rem;
+    color: var(--v2-ink-muted);
+  }
+</style>
