@@ -29,9 +29,18 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span>Semua Karya</span>
         </a>
 
-        <div id="v2-baca-meta" class="v2-baca-meta">Memuat metadata...</div>
-        <h1 id="v2-baca-title" class="v2-baca-title">Memuat karya...</h1>
-        <p id="v2-baca-lead" class="v2-baca-lead"></p>
+        <div id="v2-baca-header-skel" class="v2-skel-stack" aria-hidden="true">
+          <span class="v2-skel v2-skel-line" style="width: 34%;"></span>
+          <span class="v2-skel v2-skel-title" style="width: 88%;"></span>
+          <span class="v2-skel v2-skel-title" style="width: 58%;"></span>
+          <span class="v2-skel v2-skel-line-lg" style="width: 92%; margin-top: 0.4rem;"></span>
+          <span class="v2-skel v2-skel-line-lg" style="width: 70%;"></span>
+          <span class="v2-skel v2-skel-line" style="width: 28%; margin-top: 0.45rem;"></span>
+        </div>
+
+        <div id="v2-baca-meta" class="v2-baca-meta" hidden></div>
+        <h1 id="v2-baca-title" class="v2-baca-title" hidden></h1>
+        <p id="v2-baca-lead" class="v2-baca-lead" hidden></p>
 
         <div id="v2-baca-byline" class="v2-baca-byline" hidden>
           <span id="v2-baca-author" class="v2-baca-author"></span>
@@ -41,6 +50,14 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     </header>
 
     <div class="v2-container v2-baca-container">
+      <div id="v2-baca-body-skel" class="v2-skel-stack" aria-label="Memuat isi karya">
+        <span class="v2-skel v2-skel-cover"></span>
+        <span class="v2-skel v2-skel-line-lg" style="width: 96%; margin-top: 0.75rem;"></span>
+        <span class="v2-skel v2-skel-line-lg" style="width: 92%;"></span>
+        <span class="v2-skel v2-skel-line-lg" style="width: 84%;"></span>
+        <span class="v2-skel v2-skel-line-lg" style="width: 95%; margin-top: 0.5rem;"></span>
+        <span class="v2-skel v2-skel-line-lg" style="width: 78%;"></span>
+      </div>
       <div id="v2-baca-notfound" class="v2-baca-empty" hidden>
         <h2>Karya tidak ditemukan</h2>
         <p>Karya ini mungkin belum diterbitkan, sudah dihapus dari backend, atau alamat tautannya keliru.</p>
@@ -163,13 +180,30 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         .join('\n');
     }
 
+    function hideSkeletons() {
+      const hs = document.getElementById('v2-baca-header-skel');
+      const bs = document.getElementById('v2-baca-body-skel');
+      if (hs) hs.hidden = true;
+      if (bs) bs.hidden = true;
+    }
+
     function showNotFound() {
+      hideSkeletons();
       const meta = document.getElementById('v2-baca-meta');
       const title = document.getElementById('v2-baca-title');
       const nf = document.getElementById('v2-baca-notfound');
-      if (meta) meta.textContent = '404 · Tidak ditemukan';
-      if (title) title.textContent = 'Karya tidak tersedia';
-      if (nf) nf.hidden = false;
+      if (meta) {
+        meta.textContent = '404 · Tidak ditemukan';
+        meta.hidden = false;
+      }
+      if (title) {
+        title.textContent = 'Karya tidak tersedia';
+        title.hidden = false;
+      }
+      if (nf) {
+        nf.hidden = false;
+        nf.classList.add('v2-fade-in');
+      }
     }
 
     async function load() {
@@ -206,19 +240,31 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       document.title = `${item.title} — Ruang Sastra`;
 
+      hideSkeletons();
+
       const metaEl = document.getElementById('v2-baca-meta');
       if (metaEl) {
         const parts = [catLabel];
         if (dateStr) parts.push(dateStr);
         if (item.reading_time) parts.push(`${item.reading_time} menit baca`);
         metaEl.textContent = parts.join(' · ');
+        metaEl.hidden = false;
+        metaEl.classList.add('v2-fade-in');
       }
 
       const titleEl = document.getElementById('v2-baca-title');
-      if (titleEl) titleEl.textContent = item.title;
+      if (titleEl) {
+        titleEl.textContent = item.title;
+        titleEl.hidden = false;
+        titleEl.classList.add('v2-fade-in');
+      }
 
       const leadEl = document.getElementById('v2-baca-lead');
-      if (leadEl) leadEl.textContent = item.description || '';
+      if (leadEl) {
+        leadEl.textContent = item.description || '';
+        leadEl.hidden = !item.description;
+        leadEl.classList.add('v2-fade-in');
+      }
 
       const bylineEl = document.getElementById('v2-baca-byline');
       const authorEl = document.getElementById('v2-baca-author');

@@ -1687,3 +1687,108 @@ p {
   border-color: var(--v2-indigo);
   background-color: var(--v2-paper);
 }
+
+/* ==========================================================
+   SKELETON LOADING & SMOOTH REVEAL (Riso Zine Print Tone)
+   ========================================================== */
+@keyframes v2Shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes v2FadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.v2-skel {
+  display: block;
+  background: linear-gradient(90deg, #e7e6de 25%, #f2f1eb 50%, #e7e6de 75%);
+  background-size: 200% 100%;
+  animation: v2Shimmer 1.45s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+.v2-skel-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 244, 239, 0.1) 25%,
+    rgba(244, 244, 239, 0.2) 50%,
+    rgba(244, 244, 239, 0.1) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.v2-skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.v2-skel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--v2-rule);
+}
+
+.v2-skel-row-dark {
+  border-top-color: rgba(244, 244, 239, 0.16);
+}
+
+.v2-skel-line {
+  height: 0.85rem;
+}
+
+.v2-skel-line-lg {
+  height: 1.05rem;
+}
+
+.v2-skel-title {
+  height: clamp(1.9rem, 3.8vw, 2.75rem);
+}
+
+.v2-skel-btn {
+  width: 56px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.v2-skel-thumb {
+  width: 76px;
+  height: 57px;
+  flex: 0 0 auto;
+}
+
+.v2-skel-cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.v2-skel-bar {
+  height: 12px;
+  width: 100%;
+}
+
+.v2-fade-in {
+  animation: v2FadeIn 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-skel,
+  .v2-fade-in {
+    animation: none;
+  }
+}

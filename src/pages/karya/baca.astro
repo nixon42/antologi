@@ -26,13 +26,21 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       </a>
     </div>
 
-    <div id="v1-baca-wrap">
-      <div id="v1-baca-meta" class="mono text-xs text-[var(--gold)] uppercase tracking-wider mb-3">
-        Memuat karya...
-      </div>
-      <h1 id="v1-baca-title" class="font-['Fraunces',serif] text-3xl md:text-4xl font-bold text-[var(--ink)] leading-tight mb-4">
-        Memuat...
-      </h1>
+    <div id="v1-baca-skel" class="space-y-4 animate-pulse" aria-label="Memuat karya">
+      <div class="h-3 w-32 bg-[var(--paper-deep)] rounded-sm"></div>
+      <div class="h-9 w-11/12 bg-[var(--paper-deep)] rounded-sm"></div>
+      <div class="h-9 w-2/3 bg-[var(--paper-deep)] rounded-sm"></div>
+      <div class="h-5 w-5/6 bg-[var(--paper-deep)] rounded-sm mt-3"></div>
+      <div class="h-4 w-40 bg-[var(--paper-deep)] rounded-sm"></div>
+      <div class="aspect-[4/3] w-full bg-[var(--paper-deep)] rounded-sm mt-6"></div>
+      <div class="h-4 w-full bg-[var(--paper-deep)] rounded-sm mt-4"></div>
+      <div class="h-4 w-11/12 bg-[var(--paper-deep)] rounded-sm"></div>
+      <div class="h-4 w-4/5 bg-[var(--paper-deep)] rounded-sm"></div>
+    </div>
+
+    <div id="v1-baca-wrap" class="hidden">
+      <div id="v1-baca-meta" class="mono text-xs text-[var(--gold)] uppercase tracking-wider mb-3"></div>
+      <h1 id="v1-baca-title" class="font-['Fraunces',serif] text-3xl md:text-4xl font-bold text-[var(--ink)] leading-tight mb-4"></h1>
       <p id="v1-baca-lead" class="font-['Source_Serif_4',serif] italic text-lg text-[var(--ink-soft)] leading-relaxed mb-6"></p>
 
       <div id="v1-baca-byline" class="hidden pb-6 mb-8 border-b border-[var(--rule-strong)]">
@@ -115,9 +123,11 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     async function load() {
+      const skel = document.getElementById('v1-baca-skel');
       const wrap = document.getElementById('v1-baca-wrap');
       const nf = document.getElementById('v1-baca-notfound');
       if (!slug) {
+        skel?.classList.add('hidden');
         wrap?.classList.add('hidden');
         nf?.classList.remove('hidden');
         return;
@@ -131,11 +141,13 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
 
       const item = all.find((k) => k.slug === slug || k.id === slug);
+      skel?.classList.add('hidden');
       if (!item) {
         wrap?.classList.add('hidden');
         nf?.classList.remove('hidden');
         return;
       }
+      wrap?.classList.remove('hidden');
 
       document.title = `${item.title} — Ruang Sastra`;
       const metaEl = document.getElementById('v1-baca-meta');

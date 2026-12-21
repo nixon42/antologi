@@ -99,7 +99,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                   <button type="button" class="v2-btn-mini" data-goto-tab="karya">Lihat Semua</button>
                 </div>
                 <div id="v2-recent-karya" class="v2-list-stack">
-                  <p class="v2-muted">Memuat data...</p>
+                  <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:76%"></span><span class="v2-skel v2-skel-line" style="width:45%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
+                  <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:62%"></span><span class="v2-skel v2-skel-line" style="width:38%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
+                  <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:82%"></span><span class="v2-skel v2-skel-line" style="width:50%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
                 </div>
               </div>
               <div class="v2-admin-block v2-admin-block-indigo">
@@ -108,7 +110,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                   <button type="button" class="v2-btn-mini v2-btn-mini-light" data-goto-tab="statistik">Detail Statistik</button>
                 </div>
                 <div id="v2-top-karya" class="v2-list-stack">
-                  <p class="v2-muted-light">Memuat analitik...</p>
+                  <div class="v2-skel-row v2-skel-row-dark"><span class="v2-skel v2-skel-dark v2-skel-line" style="width:68%"></span><span class="v2-skel v2-skel-dark v2-skel-line" style="width:20%"></span></div>
+                  <div class="v2-skel-row v2-skel-row-dark"><span class="v2-skel v2-skel-dark v2-skel-line" style="width:56%"></span><span class="v2-skel v2-skel-dark v2-skel-line" style="width:22%"></span></div>
+                  <div class="v2-skel-row v2-skel-row-dark"><span class="v2-skel v2-skel-dark v2-skel-line" style="width:74%"></span><span class="v2-skel v2-skel-dark v2-skel-line" style="width:18%"></span></div>
                 </div>
               </div>
             </div>
@@ -150,7 +154,12 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
             <div class="v2-admin-block v2-mb-lg">
               <h2>Tren Kunjungan Harian</h2>
               <div id="an-trend-chart" class="v2-trend-chart">
-                <p class="v2-muted">Memuat tren pengunjung...</p>
+                <div class="v2-skel-stack">
+                  <span class="v2-skel v2-skel-bar" style="width:85%"></span>
+                  <span class="v2-skel v2-skel-bar" style="width:62%"></span>
+                  <span class="v2-skel v2-skel-bar" style="width:92%"></span>
+                  <span class="v2-skel v2-skel-bar" style="width:48%"></span>
+                </div>
               </div>
             </div>
 
@@ -158,7 +167,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
               <div class="v2-admin-block">
                 <h2>Perangkat &amp; Sumber Trafik</h2>
                 <div id="an-devices" class="v2-device-grid">
-                  <p class="v2-muted">Memuat data perangkat...</p>
+                  <div class="v2-device-item"><span class="v2-skel v2-skel-line-lg" style="width:44%"></span><span class="v2-skel v2-skel-line" style="width:65%"></span></div>
+                  <div class="v2-device-item"><span class="v2-skel v2-skel-line-lg" style="width:44%"></span><span class="v2-skel v2-skel-line" style="width:65%"></span></div>
+                  <div class="v2-device-item"><span class="v2-skel v2-skel-line-lg" style="width:44%"></span><span class="v2-skel v2-skel-line" style="width:65%"></span></div>
                 </div>
                 <div id="an-referrers" class="v2-list-stack v2-mt-md"></div>
               </div>
@@ -166,7 +177,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
               <div class="v2-admin-block v2-admin-block-indigo">
                 <h2>Peringkat Karya</h2>
                 <div id="an-top-karya" class="v2-list-stack">
-                  <p class="v2-muted-light">Memuat peringkat...</p>
+                  <div class="v2-skel-row v2-skel-row-dark"><span class="v2-skel v2-skel-dark v2-skel-line" style="width:66%"></span><span class="v2-skel v2-skel-dark v2-skel-line" style="width:20%"></span></div>
+                  <div class="v2-skel-row v2-skel-row-dark"><span class="v2-skel v2-skel-dark v2-skel-line" style="width:54%"></span><span class="v2-skel v2-skel-dark v2-skel-line" style="width:22%"></span></div>
                 </div>
               </div>
             </div>
@@ -184,7 +196,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                     </tr>
                   </thead>
                   <tbody id="an-recent-logs">
-                    <tr><td colspan="4" class="v2-muted">Memuat log kunjungan...</td></tr>
+                    <tr><td colspan="4"><span class="v2-skel v2-skel-line" style="width:94%"></span></td></tr>
+                    <tr><td colspan="4"><span class="v2-skel v2-skel-line" style="width:82%"></span></td></tr>
+                    <tr><td colspan="4"><span class="v2-skel v2-skel-line" style="width:88%"></span></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -221,7 +235,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                   </tr>
                 </thead>
                 <tbody id="v2-tbody-karya">
-                  <tr><td colspan="5" class="v2-muted">Memuat daftar karya...</td></tr>
+                  <tr class="v2-row-karya"><td class="v2-col-thumb"><span class="v2-skel v2-skel-thumb"></span></td><td class="v2-col-main"><div class="v2-skel-stack" style="gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:78%"></span><span class="v2-skel v2-skel-line" style="width:45%"></span></div></td><td colspan="3"><span class="v2-skel v2-skel-line" style="width:60%"></span></td></tr>
+                  <tr class="v2-row-karya"><td class="v2-col-thumb"><span class="v2-skel v2-skel-thumb"></span></td><td class="v2-col-main"><div class="v2-skel-stack" style="gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:66%"></span><span class="v2-skel v2-skel-line" style="width:40%"></span></div></td><td colspan="3"><span class="v2-skel v2-skel-line" style="width:55%"></span></td></tr>
                 </tbody>
               </table>
             </div>
@@ -332,7 +347,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
               <div class="v2-admin-block">
                 <h2>Daftar Quotes</h2>
                 <div id="v2-list-quotes" class="v2-list-stack">
-                  <p class="v2-muted">Memuat daftar quotes...</p>
+                  <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:88%"></span><span class="v2-skel v2-skel-line" style="width:42%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
+                  <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:76%"></span><span class="v2-skel v2-skel-line" style="width:36%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
                 </div>
               </div>
             </div>
@@ -341,7 +357,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
           <!-- TAB: KOMENTAR -->
           <div class="v2-admin-panel" data-panel="komentar" hidden>
             <div id="v2-list-komentar" class="v2-list-stack">
-              <p class="v2-muted">Memuat catatan pembaca...</p>
+              <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:40%"></span><span class="v2-skel v2-skel-line" style="width:85%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
+              <div class="v2-skel-row"><div class="v2-skel-stack" style="flex:1;gap:0.45rem"><span class="v2-skel v2-skel-line" style="width:35%"></span><span class="v2-skel v2-skel-line" style="width:72%"></span></div><span class="v2-skel v2-skel-btn"></span></div>
             </div>
           </div>
         </div>
