@@ -369,14 +369,54 @@ const pdfHref = entry.data.pdfUrl
   )}
 
   <script>
-    import { getApresiasiCount, tambahApresiasi } from '../../../lib/appsscript';
+    import {
+      getApresiasiCount,
+      tambahApresiasi,
+      fetchAllKarya,
+      formatDriveImageUrl,
+      recordVisit,
+    } from '../../../lib/appsscript';
 
     const btn = document.getElementById('v2-apresiasi-btn') as HTMLButtonElement | null;
     const countEl = document.getElementById('v2-apresiasi-count');
     const labelEl = document.getElementById('v2-apresiasi-label');
+    const karyaId = btn?.dataset.karyaId || '';
+
+    // Sinkronisasi 1 source of truth dari backend Google Spreadsheet & Drive
+    if (karyaId) {
+      fetchAllKarya()
+        .then((items) => {
+          const cloud = items.find((item) => item.slug === karyaId || item.id === karyaId);
+          if (!cloud) return;
+
+          const titleEl = document.querySelector('.v2-reader-title');
+          const leadEl = document.querySelector('.v2-reader-lead');
+          const authorEl = document.querySelector('.v2-reader-author');
+          const gradeEl = document.querySelector('.v2-reader-grade');
+          const imgEl = document.querySelector('.v2-reader-figure img') as HTMLImageElement | null;
+
+          if (cloud.title && titleEl) titleEl.textContent = cloud.title;
+          if (cloud.description && leadEl) leadEl.textContent = cloud.description;
+          if (cloud.author && authorEl) authorEl.textContent = cloud.author;
+          if (cloud.author_grade && gradeEl) gradeEl.textContent = cloud.author_grade;
+
+          const rawCover = (cloud.cover_image || (cloud as any).coverImage || '').toString().trim();
+          if (rawCover && imgEl) {
+            const driveUrl = formatDriveImageUrl(rawCover) || rawCover;
+            if (driveUrl) imgEl.src = driveUrl;
+          }
+
+          recordVisit({
+            category: 'karya',
+            path: window.location.pathname,
+            title: cloud.title || document.title,
+            slug: karyaId,
+          }).catch(() => {});
+        })
+        .catch(() => {});
+    }
 
     if (btn && countEl) {
-      const karyaId = btn.dataset.karyaId || '';
       if (karyaId) {
         getApresiasiCount(karyaId)
           .then((count) => {

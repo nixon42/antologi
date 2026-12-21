@@ -819,21 +819,26 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         }
 
         const s = analytics.summary;
-        set('stat-views', s.totalViews ?? 0);
-        set('an-total-visits', s.totalVisits ?? 0);
-        set('an-unique-visitors', s.uniqueVisitors ?? 0);
-        set('an-total-views', s.totalViews ?? 0);
-        set('an-today-visits', s.todayVisits ?? 0);
+        const totalAll = Number(s.total_views ?? 0);
+        const uniqueAll = Number(s.unique_visitors ?? 0);
+        const karyaViews = Number(s.categories?.karya?.total ?? 0);
+        const todayViews = Number(s.today_views ?? 0);
+
+        set('stat-views', karyaViews || totalAll);
+        set('an-total-visits', totalAll);
+        set('an-unique-visitors', uniqueAll);
+        set('an-total-views', karyaViews);
+        set('an-today-visits', todayViews);
 
         // Top karya (Ringkasan + Statistik)
-        const top = analytics.topKarya?.slice(0, 6) || [];
+        const top = (analytics.top_karya || []).slice(0, 6);
         const topHtml = top.length
           ? top
               .map(
                 (t) => `
                 <div class="v2-list-item v2-list-item-dark">
                   <span class="v2-item-main">${escapeHtml(t.title || t.slug)}</span>
-                  <span class="v2-mono-num">${t.views ?? 0} tayangan</span>
+                  <span class="v2-mono-num">${Number(t.views ?? 0)} tayangan</span>
                 </div>`
               )
               .join('')
@@ -843,18 +848,18 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         if (topRingkasan) topRingkasan.innerHTML = topHtml;
         if (topStat) topStat.innerHTML = topHtml;
 
-        // Trend bar chart
+        // Trend bar chart (daily_trends)
         const trendWrap = document.getElementById('an-trend-chart');
         if (trendWrap) {
-          const pts = (analytics.trend || []).slice(-14);
+          const pts = (analytics.daily_trends || []).slice(-14);
           if (!pts.length) {
             trendWrap.innerHTML = '<p class="v2-muted">Belum ada data tren harian.</p>';
           } else {
-            const maxVal = Math.max(1, ...pts.map((p) => Number(p.visits || p.views || 0)));
+            const maxVal = Math.max(1, ...pts.map((p) => Number(p.total || 0)));
             trendWrap.innerHTML = pts
               .map((p) => {
-                const count = Number(p.visits || p.views || 0);
-                const pct = Math.max(4, Math.round((count / maxVal) * 100));
+                const count = Number(p.total || 0);
+                const pct = count > 0 ? Math.max(4, Math.round((count / maxVal) * 100)) : 0;
                 return `
                   <div class="v2-trend-row">
                     <span class="v2-trend-date">${escapeHtml(p.label || p.date)}</span>
@@ -871,7 +876,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
         // Devices
         const devWrap = document.getElementById('an-devices');
         if (devWrap) {
-          const d = (s as any).devices || {};
+          const d = s.devices || { desktop: 0, mobile: 0, tablet: 0 };
           devWrap.innerHTML = `
             <div class="v2-device-item"><strong>${Number(d.desktop || 0)}</strong><span>Desktop</span></div>
             <div class="v2-device-item"><strong>${Number(d.mobile || 0)}</strong><span>Mobile</span></div>
@@ -879,35 +884,35 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
           `;
         }
 
-        // Referrers
+        // Referrers (top_referrers)
         const refWrap = document.getElementById('an-referrers');
         if (refWrap) {
-          const refs = (analytics.topReferrers || []).slice(0, 5);
+          const refs = (analytics.top_referrers || []).slice(0, 5);
           refWrap.innerHTML = refs.length
             ? refs
                 .map(
                   (r) => `
                   <div class="v2-list-item">
-                    <span class="v2-item-main">${escapeHtml(r.source || r.referrer || 'Langsung')}</span>
-                    <span class="v2-mono-cell">${Number(r.count || 0)}</span>
+                    <span class="v2-item-main">${escapeHtml(r.source || 'Langsung')}</span>
+                    <span class="v2-mono-cell">${Number(r.count || 0)} (${Number(r.pct || 0)}%)</span>
                   </div>`
                 )
                 .join('')
             : '<p class="v2-muted">Belum ada data sumber trafik.</p>';
         }
 
-        // Recent logs
+        // Recent logs (recent_logs)
         const logBody = document.getElementById('an-recent-logs');
         if (logBody) {
-          const logs = (analytics.recentLogs || []).slice(0, 12);
+          const logs = (analytics.recent_logs || []).slice(0, 12);
           logBody.innerHTML = logs.length
             ? logs
                 .map(
                   (l) => `
                   <tr>
-                    <td class="v2-mono-cell">${escapeHtml((l.timestamp || l.date || '').toString().slice(0, 16).replace('T', ' '))}</td>
-                    <td>${escapeHtml(l.path || l.page || l.slug || '/')}</td>
-                    <td class="v2-mono-cell">${escapeHtml(l.device || '-')}</td>
+                    <td class="v2-mono-cell">${escapeHtml((l.timestamp || l.visit_date || '').toString().slice(0, 16).replace('T', ' '))}</td>
+                    <td>${escapeHtml(l.title || l.path || '/')}</td>
+                    <td class="v2-mono-cell">${escapeHtml(l.device_type || '-')}</td>
                     <td class="v2-mono-cell">${escapeHtml(l.referrer || 'Langsung')}</td>
                   </tr>`
                 )
