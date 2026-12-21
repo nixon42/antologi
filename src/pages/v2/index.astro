@@ -617,4 +617,92 @@ const formatCount = (n: number) => String(n).padStart(2, '0');
       }
     })();
   </script>
+
+  <script>
+    import { fetchAllKarya, formatDriveImageUrl, type KaryaInput } from '../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const catLabels: Record<string, string> = {
+      ilmiah: 'Karya Tulis Ilmiah',
+      puisi: 'Puisi & Prosa',
+      cerpen: 'Cerpen',
+      antologi: 'Antologi',
+      drama: 'Naskah Drama',
+    };
+
+    const escapeHtml = (s: string | undefined | null) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const getCover = (k: KaryaInput) => {
+      const raw = (k.cover_image_url || (k as any).cover_image || (k as any).coverImage || '').toString().trim();
+      const drive = raw ? formatDriveImageUrl(raw) || raw : '';
+      return drive || `${basePath}/images/v2/cat-${k.category || 'cerpen'}.png`;
+    };
+
+    fetchAllKarya()
+      .then((items) => {
+        const published = items.filter((k) => !k.status || k.status === 'published');
+        if (!published.length) return;
+
+        // Sinkronisasi kartu Karya Pilihan utama (lead)
+        const lead = published[0];
+        const leadCard = document.querySelector('.v2-feature-card') as HTMLAnchorElement | null;
+        if (lead && leadCard) {
+          const slug = lead.slug || lead.id || '';
+          leadCard.href = `${basePath}/v2/karya/baca?slug=${encodeURIComponent(slug)}`;
+          const img = leadCard.querySelector('.v2-feature-media img') as HTMLImageElement | null;
+          if (img) {
+            img.src = getCover(lead);
+            img.alt = lead.title;
+          }
+          const titleEl = leadCard.querySelector('.v2-feature-title');
+          if (titleEl) titleEl.textContent = lead.title;
+          const descEl = leadCard.querySelector('.v2-feature-desc');
+          if (descEl) descEl.textContent = lead.description || '';
+          const authorEl = leadCard.querySelector('.v2-feature-author');
+          if (authorEl) {
+            authorEl.textContent = lead.author + (lead.author_grade ? ` — ${lead.author_grade}` : '');
+          }
+          const metaEl = leadCard.querySelector('.v2-meta-line');
+          if (metaEl) {
+            const cLabel = lead.category_label || catLabels[lead.category] || lead.category;
+            metaEl.innerHTML = `<span>${escapeHtml(cLabel)}</span>${lead.reading_time ? `<span aria-hidden="true">·</span><span>${Number(lead.reading_time)} mnt baca</span>` : ''}`;
+          }
+        }
+
+        // Sinkronisasi daftar samping (3 karya berikutnya)
+        const sideList = document.querySelector('.v2-stack-list');
+        const sideItems = published.slice(1, 4);
+        if (sideList && sideItems.length) {
+          sideList.innerHTML = sideItems
+            .map((k) => {
+              const slug = k.slug || k.id || '';
+              const cLabel = k.category_label || catLabels[k.category] || k.category;
+              const fallback = `${basePath}/images/v2/cat-${k.category || 'cerpen'}.png`;
+              return `
+                <li class="v2-stack-item">
+                  <a href="${basePath}/v2/karya/baca?slug=${encodeURIComponent(slug)}" class="v2-stack-link">
+                    <div class="v2-stack-thumb">
+                      <img src="${escapeHtml(getCover(k))}" alt="${escapeHtml(k.title)}" width="224" height="168" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" />
+                    </div>
+                    <div>
+                      <div class="v2-meta-line">
+                        <span>${escapeHtml(cLabel)}</span>
+                        ${k.reading_time ? `<span aria-hidden="true">·</span><span>${Number(k.reading_time)} mnt</span>` : ''}
+                      </div>
+                      <h3 class="v2-stack-title">${escapeHtml(k.title)}</h3>
+                      <p class="v2-stack-author">${escapeHtml(k.author)}</p>
+                    </div>
+                  </a>
+                </li>`;
+            })
+            .join('');
+        }
+      })
+      .catch(() => {});
+  </script>
 </V2Layout>

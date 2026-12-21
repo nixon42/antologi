@@ -230,8 +230,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       }
 
       const catLabel = item.category_label || categoryLabels[item.category] || item.category;
-      const dateStr = item.publish_date
-        ? new Date(item.publish_date).toLocaleDateString('id-ID', {
+      const rawDate = item.created_at || (item as any).publish_date;
+      const dateStr = rawDate
+        ? new Date(rawDate).toLocaleDateString('id-ID', {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
