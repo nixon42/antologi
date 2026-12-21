@@ -885,6 +885,52 @@ p {
   color: var(--v2-marigold);
 }
 
+/* Collection Index Icon Stamps (Riso Zine) */
+.v2-index-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.v2-index-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: transform 140ms ease;
+}
+
+.v2-index-link:hover .v2-index-icon {
+  transform: translateY(-1px);
+}
+
+.v2-index-icon--indigo {
+  background: #162a5a;
+  color: #f4f4ef;
+}
+
+.v2-index-icon--vermilion {
+  background: #d94e28;
+  color: #f4f4ef;
+}
+
+.v2-index-icon--teal {
+  background: #0f5143;
+  color: #f4f4ef;
+}
+
+.v2-index-icon--marigold {
+  background: #e8a825;
+  color: #141926;
+}
+
+.v2-index-count {
+  margin-left: auto;
+}
+
 /* Mobile compact horizontal cards — fit all 5 categories cleanly without long vertical scroll */
 @media (max-width: 680px) {
   .v2-cat-top,
