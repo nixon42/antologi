@@ -1,0 +1,1073 @@
+---
+import V2Layout from '../../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<V2Layout
+  title="Studio Redaksi — Ruang Sastra"
+  description="Panel manajemen karya, kurasi naskah santri, kutipan sastra, komentar, dan analitik pembaca Ruang Sastra."
+  active="admin"
+>
+  <section class="v2-admin-head">
+    <div class="v2-container v2-admin-head-row">
+      <div>
+        <h1 class="v2-page-title v2-admin-title">Studio Redaksi</h1>
+        <p class="v2-admin-subtitle" id="v2-admin-identity">
+          Memeriksa sesi masuk...
+        </p>
+      </div>
+      <div class="v2-btn-row">
+        <button type="button" id="v2-btn-refresh" class="v2-btn v2-btn-sm v2-btn-outline">
+          Muat Ulang Data
+        </button>
+        <button type="button" id="v2-btn-new-karya" class="v2-btn v2-btn-sm v2-btn-indigo">
+          + Tulis Karya
+        </button>
+        <button type="button" id="v2-btn-logout" class="v2-btn v2-btn-sm v2-btn-outline">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="v2-admin-body">
+    <div class="v2-container">
+      <div id="v2-admin-alert" class="v2-alert" role="status" hidden></div>
+
+      <!-- Unauthorized prompt (shown if no session) -->
+      <div id="v2-admin-gate" class="v2-admin-gate" hidden>
+        <h2>Sesi Redaksi Diperlukan</h2>
+        <p>Silakan masuk menggunakan akun redaksi atau penulis terdaftar untuk mengakses Studio Redaksi.</p>
+        <a href={`${basePath}/v2/admin/login`} class="v2-btn v2-btn-indigo">
+          Masuk ke Studio Redaksi →
+        </a>
+      </div>
+
+      <!-- Main Authenticated Workspace -->
+      <div id="v2-admin-workspace" hidden>
+        <div class="v2-tabs v2-admin-tabs" role="tablist" aria-label="Menu Studio Redaksi">
+          <button type="button" class="v2-tab" role="tab" data-tab="ringkasan" aria-selected="true">
+            Ringkasan
+          </button>
+          <button type="button" class="v2-tab" role="tab" data-tab="karya" aria-selected="false">
+            Kelola Karya (<span id="v2-count-karya">0</span>)
+          </button>
+          <button type="button" class="v2-tab" role="tab" data-tab="antrean" aria-selected="false">
+            Antrean Kurasi (<span id="v2-count-antrean">0</span>)
+          </button>
+          <button type="button" class="v2-tab" role="tab" data-tab="editor" aria-selected="false">
+            Editor Naskah
+          </button>
+          <button type="button" class="v2-tab" role="tab" data-tab="quotes" aria-selected="false">
+            Quotes (<span id="v2-count-quotes">0</span>)
+          </button>
+          <button type="button" class="v2-tab" role="tab" data-tab="komentar" aria-selected="false">
+            Komentar (<span id="v2-count-komentar">0</span>)
+          </button>
+        </div>
+
+        <!-- TAB: RINGKASAN -->
+        <div class="v2-admin-panel" data-panel="ringkasan">
+          <div class="v2-stat-strip">
+            <div class="v2-stat-cell">
+              <span class="v2-stat-num" id="stat-published">0</span>
+              <span class="v2-stat-label">Karya Terbit</span>
+            </div>
+            <div class="v2-stat-cell">
+              <span class="v2-stat-num" id="stat-pending">0</span>
+              <span class="v2-stat-label">Menunggu Kurasi</span>
+            </div>
+            <div class="v2-stat-cell">
+              <span class="v2-stat-num" id="stat-quotes">0</span>
+              <span class="v2-stat-label">Quotes Sastra</span>
+            </div>
+            <div class="v2-stat-cell">
+              <span class="v2-stat-num" id="stat-views">—</span>
+              <span class="v2-stat-label">Tayangan Asli</span>
+            </div>
+          </div>
+
+          <div class="v2-admin-two-col">
+            <div class="v2-admin-block">
+              <h2>Karya Terbaru</h2>
+              <div id="v2-recent-karya" class="v2-list-stack">
+                <p class="v2-muted">Memuat data...</p>
+              </div>
+            </div>
+            <div class="v2-admin-block v2-admin-block-indigo">
+              <h2>Karya Terpopuler</h2>
+              <div id="v2-top-karya" class="v2-list-stack">
+                <p class="v2-muted-light">Memuat analitik...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: KELOLA KARYA -->
+        <div class="v2-admin-panel" data-panel="karya" hidden>
+          <div class="v2-admin-toolbar">
+            <input
+              type="search"
+              id="v2-search-karya"
+              class="v2-input v2-admin-search"
+              placeholder="Cari judul atau penulis..."
+            />
+            <select id="v2-filter-cat" class="v2-select v2-admin-select">
+              <option value="all">Semua Kategori</option>
+              <option value="ilmiah">Karya Tulis Ilmiah</option>
+              <option value="puisi">Puisi &amp; Prosa</option>
+              <option value="cerpen">Cerpen</option>
+              <option value="antologi">Antologi</option>
+              <option value="drama">Naskah Drama</option>
+            </select>
+          </div>
+          <div class="v2-table-wrap">
+            <table class="v2-table">
+              <thead>
+                <tr>
+                  <th>Sampul</th>
+                  <th>Judul &amp; Penulis</th>
+                  <th>Kategori</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="v2-tbody-karya">
+                <tr><td colspan="5" class="v2-muted">Memuat daftar karya...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: ANTREAN KURASI -->
+        <div class="v2-admin-panel" data-panel="antrean" hidden>
+          <div id="v2-list-antrean" class="v2-list-stack">
+            <p class="v2-muted">Tidak ada naskah yang menunggu kurasi.</p>
+          </div>
+        </div>
+
+        <!-- TAB: EDITOR NASKAH -->
+        <div class="v2-admin-panel" data-panel="editor" hidden>
+          <form id="v2-editor-form" class="v2-form-wrap v2-editor-grid">
+            <input type="hidden" id="ed-id" />
+
+            <div class="v2-field v2-span-2">
+              <label for="ed-title">Judul Karya *</label>
+              <input type="text" id="ed-title" class="v2-input" required placeholder="Contoh: Lentera di Ujung Senja" />
+            </div>
+
+            <div class="v2-field">
+              <label for="ed-author">Nama Penulis *</label>
+              <input type="text" id="ed-author" class="v2-input" required placeholder="Nama lengkap santri" />
+            </div>
+
+            <div class="v2-field">
+              <label for="ed-grade">Kelas / Jabatan</label>
+              <input type="text" id="ed-grade" class="v2-input" placeholder="Contoh: Kelas IX-A" />
+            </div>
+
+            <div class="v2-field">
+              <label for="ed-category">Kategori *</label>
+              <select id="ed-category" class="v2-select" required>
+                <option value="cerpen">Cerpen</option>
+                <option value="puisi">Puisi &amp; Prosa</option>
+                <option value="ilmiah">Karya Tulis Ilmiah</option>
+                <option value="antologi">Antologi</option>
+                <option value="drama">Naskah Drama</option>
+              </select>
+            </div>
+
+            <div class="v2-field">
+              <label for="ed-status">Status Publikasi</label>
+              <select id="ed-status" class="v2-select">
+                <option value="published">Terbitkan</option>
+                <option value="menunggu_kurasi">Menunggu Kurasi</option>
+                <option value="draft">Draf</option>
+              </select>
+            </div>
+
+            <div class="v2-field v2-span-2">
+              <label for="ed-description">Ringkasan / Pengantar</label>
+              <textarea id="ed-description" class="v2-textarea" rows="2" placeholder="Sinopsis singkat 1–2 kalimat"></textarea>
+            </div>
+
+            <div class="v2-field v2-span-2">
+              <label for="ed-content">Isi Naskah (Markdown / Teks Biasa) *</label>
+              <textarea id="ed-content" class="v2-textarea v2-textarea-tall" rows="10" required placeholder="Tulis naskah lengkap di sini..."></textarea>
+            </div>
+
+            <div class="v2-field v2-span-2">
+              <label for="ed-cover-file">Foto Sampul (opsional — unggah ke Google Drive)</label>
+              <input type="file" id="ed-cover-file" accept="image/*" class="v2-input" />
+              <input type="hidden" id="ed-cover-url" />
+              <div id="ed-cover-preview" class="v2-cover-preview" hidden>
+                <img id="ed-cover-img" src="" alt="Pratinjau sampul" />
+              </div>
+            </div>
+
+            <div class="v2-btn-row v2-span-2">
+              <button type="submit" id="ed-submit" class="v2-btn v2-btn-indigo">
+                Simpan Karya
+              </button>
+              <button type="button" id="ed-reset" class="v2-btn v2-btn-outline">
+                Reset Form
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB: QUOTES -->
+        <div class="v2-admin-panel" data-panel="quotes" hidden>
+          <div class="v2-admin-two-col">
+            <form id="v2-quote-form" class="v2-form-wrap v2-admin-block">
+              <h2>Tambah Quote Baru</h2>
+              <div class="v2-field">
+                <label for="q-text">Isi Kutipan *</label>
+                <textarea id="q-text" class="v2-textarea" rows="3" required placeholder="Tulis mutiara kata..."></textarea>
+              </div>
+              <div class="v2-field">
+                <label for="q-author">Penulis *</label>
+                <input type="text" id="q-author" class="v2-input" required placeholder="Nama penulis" />
+              </div>
+              <div class="v2-field">
+                <label for="q-category">Kategori</label>
+                <input type="text" id="q-category" class="v2-input" placeholder="Literasi, Puisi, Kearifan" />
+              </div>
+              <div class="v2-field">
+                <label for="q-source">Sumber Karya</label>
+                <input type="text" id="q-source" class="v2-input" placeholder="Judul karya asal (opsional)" />
+              </div>
+              <button type="submit" class="v2-btn v2-btn-indigo">Simpan Quote</button>
+            </form>
+
+            <div class="v2-admin-block">
+              <h2>Daftar Quotes</h2>
+              <div id="v2-list-quotes" class="v2-list-stack">
+                <p class="v2-muted">Memuat daftar quotes...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: KOMENTAR -->
+        <div class="v2-admin-panel" data-panel="komentar" hidden>
+          <div id="v2-list-komentar" class="v2-list-stack">
+            <p class="v2-muted">Memuat catatan pembaca...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      getAdminUser,
+      getPenulisUser,
+      logoutAdmin,
+      logoutPenulis,
+      getFullData,
+      simpanKarya,
+      hapusKarya,
+      updateStatusKarya,
+      uploadFotoKarya,
+      simpanQuote,
+      hapusQuote,
+      hapusKomentar,
+      getVisitorAnalytics,
+      formatDriveImageUrl,
+      type KaryaInput,
+      type QuoteItem,
+      type KomentarModerasiItem,
+    } from '../../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+    const identityEl = document.getElementById('v2-admin-identity');
+    const alertBox = document.getElementById('v2-admin-alert') as HTMLDivElement | null;
+    const gateEl = document.getElementById('v2-admin-gate') as HTMLDivElement | null;
+    const workspaceEl = document.getElementById('v2-admin-workspace') as HTMLDivElement | null;
+
+    let allKarya: KaryaInput[] = [];
+    let allQuotes: QuoteItem[] = [];
+    let allKomentar: KomentarModerasiItem[] = [];
+    let isAdmin = false;
+
+    const categoryLabels: Record<string, string> = {
+      ilmiah: 'Karya Tulis Ilmiah',
+      puisi: 'Puisi & Prosa',
+      cerpen: 'Cerpen',
+      antologi: 'Antologi',
+      drama: 'Naskah Drama',
+    };
+
+    const fallbackCover = (cat: string) => {
+      const map: Record<string, string> = {
+        ilmiah: 'cat-ilmiah.png',
+        puisi: 'cat-puisi.png',
+        cerpen: 'cat-cerpen.png',
+        antologi: 'cat-antologi.png',
+        drama: 'cat-drama.png',
+      };
+      return `${basePath}/images/v2/${map[cat] || 'cat-cerpen.png'}`;
+    };
+
+    function showAlert(msg: string, isError = false) {
+      if (!alertBox) return;
+      alertBox.hidden = false;
+      alertBox.textContent = msg;
+      alertBox.className = `v2-alert ${isError ? 'v2-alert-error' : 'v2-alert-success'}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(s: string | undefined | null): string {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabName: string) {
+      document.querySelectorAll<HTMLButtonElement>('.v2-admin-tabs [role="tab"]').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll<HTMLElement>('.v2-admin-panel').forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== tabName;
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.v2-admin-tabs [role="tab"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tab) switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById('v2-btn-new-karya')?.addEventListener('click', () => {
+      resetEditor();
+      switchTab('editor');
+    });
+
+    document.getElementById('v2-btn-refresh')?.addEventListener('click', () => {
+      loadDashboard();
+    });
+
+    document.getElementById('v2-btn-logout')?.addEventListener('click', async () => {
+      await logoutAdmin();
+      await logoutPenulis();
+      window.location.href = `${basePath}/v2/admin/login?logout=1`;
+    });
+
+    function renderStats() {
+      const published = allKarya.filter((k) => !k.status || k.status === 'published').length;
+      const pending = allKarya.filter((k) => k.status === 'menunggu_kurasi').length;
+      const set = (id: string, val: string | number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      set('stat-published', published);
+      set('stat-pending', pending);
+      set('stat-quotes', allQuotes.length);
+      set('v2-count-karya', allKarya.length);
+      set('v2-count-antrean', pending);
+      set('v2-count-quotes', allQuotes.length);
+      set('v2-count-komentar', allKomentar.length);
+    }
+
+    function renderRecentKarya() {
+      const wrap = document.getElementById('v2-recent-karya');
+      if (!wrap) return;
+      const items = allKarya.slice(0, 5);
+      if (!items.length) {
+        wrap.innerHTML = '<p class="v2-muted">Belum ada karya tercatat.</p>';
+        return;
+      }
+      wrap.innerHTML = items
+        .map(
+          (k) => `
+          <div class="v2-list-item">
+            <div>
+              <strong>${escapeHtml(k.title)}</strong>
+              <div class="v2-item-meta">${escapeHtml(k.author)} · ${escapeHtml(categoryLabels[k.category] || k.category)}</div>
+            </div>
+            <button type="button" class="v2-text-btn" data-edit-id="${escapeHtml(k.id || k.slug)}">Edit</button>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderKaryaTable() {
+      const tbody = document.getElementById('v2-tbody-karya');
+      if (!tbody) return;
+      const q = (document.getElementById('v2-search-karya') as HTMLInputElement | null)?.value.toLowerCase().trim() || '';
+      const cat = (document.getElementById('v2-filter-cat') as HTMLSelectElement | null)?.value || 'all';
+
+      const filtered = allKarya.filter((k) => {
+        const matchCat = cat === 'all' || k.category === cat;
+        const matchQ =
+          !q ||
+          (k.title || '').toLowerCase().includes(q) ||
+          (k.author || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="v2-muted">Tidak ada karya yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((k) => {
+          const thumb = k.slug === 'lentera-di-pinggir-kota'
+            ? `${basePath}/images/v2/cat-cerpen.png`
+            : formatDriveImageUrl(k.cover_image) || fallbackCover(k.category);
+          const statusText =
+            k.status === 'menunggu_kurasi'
+              ? 'Menunggu'
+              : k.status === 'draft'
+              ? 'Draf'
+              : 'Terbit';
+          const key = escapeHtml(k.id || k.slug);
+          return `
+            <tr>
+              <td>
+                <img class="v2-table-thumb" src="${thumb}" alt="" loading="lazy" />
+              </td>
+              <td>
+                <div class="v2-table-title">${escapeHtml(k.title)}</div>
+                <div class="v2-item-meta">${escapeHtml(k.author)}${k.author_grade ? `, ${escapeHtml(k.author_grade)}` : ''}</div>
+              </td>
+              <td class="v2-mono-cell">${escapeHtml(categoryLabels[k.category] || k.category)}</td>
+              <td class="v2-mono-cell">${statusText}</td>
+              <td>
+                <div class="v2-action-row">
+                  <button type="button" class="v2-text-btn" data-edit-id="${key}">Edit</button>
+                  <button type="button" class="v2-text-btn v2-text-danger" data-delete-id="${key}">Hapus</button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    function renderAntrean() {
+      const wrap = document.getElementById('v2-list-antrean');
+      if (!wrap) return;
+      const pending = allKarya.filter((k) => k.status === 'menunggu_kurasi');
+      if (!pending.length) {
+        wrap.innerHTML = '<p class="v2-muted">Tidak ada naskah yang menunggu kurasi saat ini.</p>';
+        return;
+      }
+      wrap.innerHTML = pending
+        .map((k) => {
+          const key = escapeHtml(k.id || k.slug);
+          return `
+            <div class="v2-list-item v2-list-item-stack">
+              <div>
+                <strong>${escapeHtml(k.title)}</strong>
+                <div class="v2-item-meta">${escapeHtml(k.author)} · ${escapeHtml(categoryLabels[k.category] || k.category)}</div>
+                <p class="v2-item-excerpt">${escapeHtml(k.description || (k.content || '').slice(0, 160))}</p>
+              </div>
+              <div class="v2-btn-row">
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-indigo" data-publish-id="${key}">Terbitkan</button>
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline" data-edit-id="${key}">Sunting</button>
+                <button type="button" class="v2-btn v2-btn-sm v2-btn-outline v2-text-danger" data-delete-id="${key}">Hapus</button>
+              </div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    function renderQuotes() {
+      const wrap = document.getElementById('v2-list-quotes');
+      if (!wrap) return;
+      if (!allQuotes.length) {
+        wrap.innerHTML = '<p class="v2-muted">Belum ada kutipan di database.</p>';
+        return;
+      }
+      wrap.innerHTML = allQuotes
+        .map(
+          (q) => `
+          <div class="v2-list-item v2-list-item-stack">
+            <div>
+              <p class="v2-quote-mini">“${escapeHtml(q.quote)}”</p>
+              <div class="v2-item-meta">${escapeHtml(q.author)}${q.category ? ` · ${escapeHtml(q.category)}` : ''}</div>
+            </div>
+            <button type="button" class="v2-text-btn v2-text-danger" data-del-quote="${escapeHtml(q.id)}">Hapus</button>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderKomentar() {
+      const wrap = document.getElementById('v2-list-komentar');
+      if (!wrap) return;
+      if (!allKomentar.length) {
+        wrap.innerHTML = '<p class="v2-muted">Belum ada komentar pembaca.</p>';
+        return;
+      }
+      wrap.innerHTML = allKomentar
+        .map(
+          (c) => `
+          <div class="v2-list-item">
+            <div>
+              <strong>${escapeHtml(c.nama)}</strong>
+              <span class="v2-item-meta"> · ${escapeHtml(c.peran || 'Pembaca')}</span>
+              <p class="v2-item-excerpt">${escapeHtml(c.pesan)}</p>
+            </div>
+            <button type="button" class="v2-text-btn v2-text-danger" data-del-comment="${escapeHtml(c.id)}">Hapus</button>
+          </div>`
+        )
+        .join('');
+    }
+
+    function fillEditor(k: KaryaInput) {
+      (document.getElementById('ed-id') as HTMLInputElement).value = k.id || k.slug || '';
+      (document.getElementById('ed-title') as HTMLInputElement).value = k.title || '';
+      (document.getElementById('ed-author') as HTMLInputElement).value = k.author || '';
+      (document.getElementById('ed-grade') as HTMLInputElement).value = k.author_grade || '';
+      (document.getElementById('ed-category') as HTMLSelectElement).value = k.category || 'cerpen';
+      (document.getElementById('ed-status') as HTMLSelectElement).value = k.status || 'published';
+      (document.getElementById('ed-description') as HTMLTextAreaElement).value = k.description || '';
+      (document.getElementById('ed-content') as HTMLTextAreaElement).value = k.content || '';
+      (document.getElementById('ed-cover-url') as HTMLInputElement).value = k.cover_image || '';
+      const preview = document.getElementById('ed-cover-preview');
+      const img = document.getElementById('ed-cover-img') as HTMLImageElement | null;
+      if (k.cover_image && preview && img) {
+        img.src = formatDriveImageUrl(k.cover_image);
+        preview.hidden = false;
+      } else if (preview) {
+        preview.hidden = true;
+      }
+      switchTab('editor');
+    }
+
+    function resetEditor() {
+      (document.getElementById('v2-editor-form') as HTMLFormElement | null)?.reset();
+      (document.getElementById('ed-id') as HTMLInputElement).value = '';
+      (document.getElementById('ed-cover-url') as HTMLInputElement).value = '';
+      const preview = document.getElementById('ed-cover-preview');
+      if (preview) preview.hidden = true;
+    }
+
+    document.getElementById('ed-reset')?.addEventListener('click', resetEditor);
+
+    document.getElementById('ed-cover-file')?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        showAlert('Mengunggah foto sampul...');
+        const url = await uploadFotoKarya(file);
+        (document.getElementById('ed-cover-url') as HTMLInputElement).value = url;
+        const preview = document.getElementById('ed-cover-preview');
+        const img = document.getElementById('ed-cover-img') as HTMLImageElement | null;
+        if (preview && img) {
+          img.src = formatDriveImageUrl(url) || url;
+          preview.hidden = false;
+        }
+        showAlert('Foto sampul siap digunakan.');
+      } catch (_err) {
+        showAlert('Gagal mengunggah sampul. Coba gambar lain.', true);
+      }
+    });
+
+    document.getElementById('v2-editor-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('ed-submit') as HTMLButtonElement | null;
+      const title = (document.getElementById('ed-title') as HTMLInputElement).value.trim();
+      const author = (document.getElementById('ed-author') as HTMLInputElement).value.trim();
+      const category = (document.getElementById('ed-category') as HTMLSelectElement).value as KaryaInput['category'];
+      const payload: KaryaInput = {
+        id: (document.getElementById('ed-id') as HTMLInputElement).value || undefined,
+        title,
+        author,
+        author_grade: (document.getElementById('ed-grade') as HTMLInputElement).value.trim(),
+        category,
+        category_label: categoryLabels[category] || category,
+        status: (document.getElementById('ed-status') as HTMLSelectElement).value as KaryaInput['status'],
+        description: (document.getElementById('ed-description') as HTMLTextAreaElement).value.trim(),
+        content: (document.getElementById('ed-content') as HTMLTextAreaElement).value.trim(),
+        cover_image: (document.getElementById('ed-cover-url') as HTMLInputElement).value.trim() || undefined,
+      };
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menyimpan...';
+      }
+      try {
+        const res = await simpanKarya(payload);
+        showAlert(res.message || 'Karya berhasil disimpan.', !res.success);
+        if (res.success) {
+          resetEditor();
+          await loadDashboard();
+          switchTab('karya');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Simpan Karya';
+        }
+      }
+    });
+
+    document.getElementById('v2-quote-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const quote = (document.getElementById('q-text') as HTMLTextAreaElement).value.trim();
+      const author = (document.getElementById('q-author') as HTMLInputElement).value.trim();
+      const category = (document.getElementById('q-category') as HTMLInputElement).value.trim() || 'Inspirasi Sastra';
+      const source = (document.getElementById('q-source') as HTMLInputElement).value.trim();
+      if (!quote || !author) return;
+      const res = await simpanQuote({ quote, author, category, source });
+      showAlert(res.message || 'Kutipan berhasil disimpan.', !res.success);
+      if (res.success) {
+        (document.getElementById('v2-quote-form') as HTMLFormElement).reset();
+        await loadDashboard();
+      }
+    });
+
+    document.getElementById('v2-search-karya')?.addEventListener('input', renderKaryaTable);
+    document.getElementById('v2-filter-cat')?.addEventListener('change', renderKaryaTable);
+
+    document.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      const editId = target.dataset.editId;
+      if (editId) {
+        const found = allKarya.find((k) => (k.id || k.slug) === editId);
+        if (found) fillEditor(found);
+        return;
+      }
+
+      const publishId = target.dataset.publishId;
+      if (publishId) {
+        const res = await updateStatusKarya(publishId, 'published');
+        showAlert(res.message || 'Status karya diperbarui.', !res.success);
+        await loadDashboard();
+        return;
+      }
+
+      const delId = target.dataset.deleteId;
+      if (delId && window.confirm('Hapus karya ini dari arsip?')) {
+        const res = await hapusKarya(delId);
+        showAlert(res.message || 'Karya dihapus.', !res.success);
+        await loadDashboard();
+        return;
+      }
+
+      const delQuote = target.dataset.delQuote;
+      if (delQuote && window.confirm('Hapus kutipan ini?')) {
+        const res = await hapusQuote(delQuote);
+        showAlert(res.message || 'Kutipan dihapus.', !res.success);
+        await loadDashboard();
+        return;
+      }
+
+      const delComment = target.dataset.delComment;
+      if (delComment && window.confirm('Hapus komentar ini?')) {
+        const res = await hapusKomentar(delComment);
+        showAlert(res.message || 'Komentar dihapus.', !res.success);
+        await loadDashboard();
+      }
+    });
+
+    async function loadDashboard() {
+      try {
+        const dump = await getFullData();
+        allKarya = Array.isArray(dump?.karya) ? dump.karya : [];
+        allQuotes = Array.isArray(dump?.quotes) ? dump.quotes : [];
+        allKomentar = Array.isArray(dump?.komentar) ? dump.komentar : [];
+      } catch (_err) {
+        allKarya = [];
+        allQuotes = [];
+        allKomentar = [];
+      }
+
+      renderStats();
+      renderRecentKarya();
+      renderKaryaTable();
+      renderAntrean();
+      renderQuotes();
+      renderKomentar();
+
+      try {
+        const analytics = await getVisitorAnalytics();
+        const viewsEl = document.getElementById('stat-views');
+        if (viewsEl && analytics?.summary) {
+          viewsEl.textContent = String(analytics.summary.totalViews ?? 0);
+        }
+        const topWrap = document.getElementById('v2-top-karya');
+        if (topWrap) {
+          const top = analytics?.topKarya?.slice(0, 5) || [];
+          topWrap.innerHTML = top.length
+            ? top
+                .map(
+                  (t) => `
+                  <div class="v2-list-item v2-list-item-dark">
+                    <span>${escapeHtml(t.title || t.slug)}</span>
+                    <span class="v2-mono-num">${t.views ?? 0} tayangan</span>
+                  </div>`
+                )
+                .join('')
+            : '<p class="v2-muted-light">Belum ada data tayangan asli.</p>';
+        }
+      } catch (_e) {
+        const topWrap = document.getElementById('v2-top-karya');
+        if (topWrap) topWrap.innerHTML = '<p class="v2-muted-light">Analitik belum tersedia saat luring.</p>';
+      }
+    }
+
+    async function init() {
+      const admin = await getAdminUser();
+      const penulis = admin ? null : await getPenulisUser();
+
+      if (!admin && !penulis) {
+        if (identityEl) identityEl.textContent = 'Belum masuk ke sesi redaksi.';
+        if (gateEl) gateEl.hidden = false;
+        if (workspaceEl) workspaceEl.hidden = true;
+        return;
+      }
+
+      isAdmin = Boolean(admin);
+      if (identityEl) {
+        identityEl.textContent = isAdmin
+          ? `Masuk sebagai ${admin?.name || admin?.email || 'Redaksi'} · ${admin?.role || 'Administrator'}`
+          : `Masuk sebagai ${penulis?.nama || 'Penulis'} · Penulis Santri`;
+      }
+      if (gateEl) gateEl.hidden = true;
+      if (workspaceEl) workspaceEl.hidden = false;
+
+      await loadDashboard();
+    }
+
+    init();
+  </script>
+</V2Layout>
+
+<style>
+  .v2-admin-head {
+    padding: clamp(2rem, 4vw, 3rem) 0;
+    background: var(--v2-paper);
+    border-bottom: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-admin-head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .v2-admin-title {
+    margin: 0;
+  }
+
+  .v2-admin-subtitle {
+    margin: 0.4rem 0 0;
+    font-family: var(--v2-font-mono);
+    font-size: 0.8rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-admin-body {
+    padding: clamp(2rem, 4vw, 3rem) 0 clamp(3.5rem, 6vw, 5rem);
+    background: var(--v2-paper);
+    min-height: 60vh;
+  }
+
+  .v2-admin-gate {
+    max-width: 520px;
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: 2rem;
+  }
+
+  .v2-admin-gate h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--v2-font-display);
+  }
+
+  .v2-admin-gate p {
+    margin: 0 0 1.25rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-admin-tabs {
+    margin-bottom: 2rem;
+  }
+
+  .v2-stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--v2-rule-strong);
+    border-bottom: 1px solid var(--v2-rule-strong);
+    margin-bottom: 2.25rem;
+  }
+
+  .v2-stat-cell {
+    padding: 1.5rem 1.25rem;
+    border-right: 1px solid var(--v2-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .v2-stat-cell:last-child {
+    border-right: 0;
+  }
+
+  .v2-stat-num {
+    font-family: var(--v2-font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 700;
+    color: var(--v2-indigo);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .v2-stat-label {
+    font-family: var(--v2-font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-admin-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .v2-admin-block {
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: 1.5rem;
+  }
+
+  .v2-admin-block h2 {
+    margin: 0 0 1.25rem;
+    font-family: var(--v2-font-display);
+    font-size: 1.25rem;
+  }
+
+  .v2-admin-block-indigo {
+    background: #162857;
+    color: #f4f4ef;
+    border-color: #162857;
+  }
+
+  .v2-admin-block-indigo h2 {
+    color: #f4f4ef;
+  }
+
+  .v2-list-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v2-list-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--v2-rule);
+  }
+
+  .v2-list-item-stack {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .v2-list-item-dark {
+    border-top-color: rgba(244, 244, 239, 0.16);
+    color: #f4f4ef;
+    font-size: 0.95rem;
+  }
+
+  .v2-item-meta {
+    font-family: var(--v2-font-mono);
+    font-size: 0.74rem;
+    color: var(--v2-ink-muted);
+    margin-top: 0.25rem;
+  }
+
+  .v2-item-excerpt {
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    color: var(--v2-ink-muted);
+    line-height: 1.5;
+  }
+
+  .v2-quote-mini {
+    margin: 0;
+    font-family: var(--v2-font-body);
+    font-style: italic;
+    color: var(--v2-ink);
+  }
+
+  .v2-muted {
+    color: var(--v2-ink-muted);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .v2-muted-light {
+    color: rgba(244, 244, 239, 0.76);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .v2-mono-num {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    color: var(--v2-marigold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .v2-admin-toolbar {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .v2-admin-search {
+    flex: 1 1 260px;
+  }
+
+  .v2-admin-select {
+    flex: 0 0 220px;
+  }
+
+  .v2-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+  }
+
+  .v2-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .v2-table th,
+  .v2-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--v2-rule);
+    vertical-align: middle;
+  }
+
+  .v2-table th {
+    font-family: var(--v2-font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--v2-ink-muted);
+    background: var(--v2-paper);
+  }
+
+  .v2-table-thumb {
+    width: 64px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background: #162857;
+  }
+
+  .v2-table-title {
+    font-family: var(--v2-font-display);
+    font-weight: 600;
+    color: var(--v2-ink);
+  }
+
+  .v2-mono-cell {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-action-row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .v2-text-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    color: var(--v2-indigo);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .v2-text-danger {
+    color: var(--v2-vermilion) !important;
+  }
+
+  .v2-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .v2-span-2 {
+    grid-column: span 2;
+  }
+
+  .v2-textarea-tall {
+    min-height: 220px;
+    font-family: var(--v2-font-body);
+    line-height: 1.65;
+  }
+
+  .v2-cover-preview {
+    margin-top: 0.75rem;
+    max-width: 280px;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--v2-rule-strong);
+    overflow: hidden;
+    background: #162857;
+  }
+
+  .v2-cover-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .v2-stat-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .v2-stat-cell:nth-child(2) {
+      border-right: 0;
+    }
+
+    .v2-stat-cell:nth-child(1),
+    .v2-stat-cell:nth-child(2) {
+      border-bottom: 1px solid var(--v2-rule);
+    }
+
+    .v2-admin-two-col,
+    .v2-editor-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .v2-span-2 {
+      grid-column: span 1;
+    }
+  }
+</style>

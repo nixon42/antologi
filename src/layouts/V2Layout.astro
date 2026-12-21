@@ -4,7 +4,7 @@ import '../styles/v2.css';
 export interface Props {
   title?: string;
   description?: string;
-  active?: 'home' | 'karya' | 'panggung' | 'quotes' | 'tentang' | 'kirim';
+  active?: 'home' | 'karya' | 'panggung' | 'quotes' | 'tentang' | 'kirim' | 'admin';
 }
 
 const {
@@ -67,6 +67,13 @@ const navItems = [
 
         <div class="v2-header-actions">
           <a
+            href={`${basePath}/v2/admin/login`}
+            id="v2-nav-auth"
+            class={`v2-nav-link ${active === 'admin' ? 'is-active' : ''}`}
+          >
+            Masuk
+          </a>
+          <a
             href={`${basePath}/v2/kirim`}
             class={`v2-btn v2-btn-sm ${active === 'kirim' ? 'v2-btn-dark' : 'v2-btn-indigo'}`}
             aria-current={active === 'kirim' ? 'page' : undefined}
@@ -118,6 +125,13 @@ const navItems = [
             <a href={`${basePath}/v2/kirim`} class="v2-btn v2-btn-indigo">
               Kirim Karya
             </a>
+            <a
+              href={`${basePath}/v2/admin/login`}
+              id="v2-drawer-auth"
+              class="v2-btn v2-btn-outline"
+            >
+              Masuk Redaksi
+            </a>
           </div>
         </div>
       </div>
@@ -157,6 +171,7 @@ const navItems = [
             <ul class="v2-footer-links">
               <li><a href={`${basePath}/v2/kirim`}>Kirim Karya</a></li>
               <li><a href={`${basePath}/v2/tentang`}>Tentang Kami</a></li>
+              <li><a href={`${basePath}/v2/admin`}>Studio Redaksi</a></li>
             </ul>
           </div>
         </div>
@@ -167,7 +182,7 @@ const navItems = [
       </div>
     </footer>
 
-    <script is:inline>
+    <script is:inline define:vars={{ basePath }}>
       (function () {
         const menuBtn = document.getElementById('v2-menu-btn');
         const drawer = document.getElementById('v2-mobile-drawer');
@@ -178,6 +193,26 @@ const navItems = [
             menuBtn.setAttribute('aria-expanded', String(isOpen));
             drawer.setAttribute('aria-hidden', String(!isOpen));
           });
+        }
+
+        try {
+          const hasAdmin = Boolean(localStorage.getItem('rs_admin_session'));
+          const hasPenulis = Boolean(localStorage.getItem('rs_penulis_session'));
+          if (hasAdmin || hasPenulis) {
+            const navAuth = document.getElementById('v2-nav-auth');
+            const drawerAuth = document.getElementById('v2-drawer-auth');
+            const adminHref = (basePath || '') + '/v2/admin';
+            if (navAuth) {
+              navAuth.textContent = 'Studio Redaksi';
+              navAuth.setAttribute('href', adminHref);
+            }
+            if (drawerAuth) {
+              drawerAuth.textContent = 'Studio Redaksi';
+              drawerAuth.setAttribute('href', adminHref);
+            }
+          }
+        } catch (_e) {
+          // ignore storage errors
         }
       })();
     </script>

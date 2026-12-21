@@ -1,0 +1,321 @@
+---
+import V2Layout from '../../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<V2Layout
+  title="Masuk Studio Redaksi — Ruang Sastra"
+  description="Gerbang masuk dewan redaksi dan pembina literasi Ruang Sastra SMPI Yambu'ul Qur'an."
+  active="admin"
+>
+  <section class="v2-login-section">
+    <div class="v2-container">
+      <div class="v2-login-grid">
+        <div class="v2-login-intro">
+          <h1 class="v2-page-title">Studio Redaksi</h1>
+          <p class="v2-page-lead">
+            Kelola naskah terbit, antrean kurasi santri, kutipan sastra, serta
+            ringkasan pembaca dalam satu ruang kerja editorial.
+          </p>
+
+          <dl class="v2-login-facts">
+            <div>
+              <dt>Akses</dt>
+              <dd>Dewan Redaksi, Pembina Literasi, dan Penulis Terdaftar</dd>
+            </div>
+            <div>
+              <dt>Backend</dt>
+              <dd>Google Apps Script &amp; cadangan sesi luring</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="v2-login-card">
+          <div id="v2-session-banner" class="v2-session-banner" hidden>
+            <p class="v2-session-text">
+              Sesi aktif sebagai <strong id="v2-session-name"></strong>
+            </p>
+            <div class="v2-btn-row">
+              <a href={`${basePath}/v2/admin`} class="v2-btn v2-btn-indigo">
+                Buka Studio Redaksi →
+              </a>
+              <button type="button" id="v2-session-logout" class="v2-btn v2-btn-outline">
+                Ganti Akun
+              </button>
+            </div>
+          </div>
+
+          <div id="v2-auth-alert" class="v2-alert" role="alert" hidden></div>
+
+          <form id="v2-login-form" class="v2-form-wrap" novalidate>
+            <div class="v2-field">
+              <label for="v2-login-user">Nama Pengguna atau Email</label>
+              <input
+                type="text"
+                id="v2-login-user"
+                class="v2-input"
+                placeholder="admin atau redaksi@yq.sch.id"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+            </div>
+
+            <div class="v2-field">
+              <div class="v2-label-row">
+                <label for="v2-login-pass">Kata Sandi</label>
+                <button type="button" id="v2-toggle-pass" class="v2-pass-toggle">
+                  Lihat
+                </button>
+              </div>
+              <input
+                type="password"
+                id="v2-login-pass"
+                class="v2-input"
+                placeholder="Masukkan kata sandi"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <button type="submit" id="v2-login-submit" class="v2-btn v2-btn-indigo v2-btn-full">
+              Masuk ke Studio Redaksi →
+            </button>
+
+            <p class="v2-login-hint">
+              Ingin mengirim naskah tanpa masuk?
+              <a href={`${basePath}/v2/kirim`}>Buka formulir Kirim Karya</a>.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      loginAdmin,
+      getAdminUser,
+      logoutAdmin,
+      loginPenulis,
+      getPenulisUser,
+      logoutPenulis,
+    } from '../../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const form = document.getElementById('v2-login-form') as HTMLFormElement | null;
+    const userInput = document.getElementById('v2-login-user') as HTMLInputElement | null;
+    const passInput = document.getElementById('v2-login-pass') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('v2-login-submit') as HTMLButtonElement | null;
+    const togglePassBtn = document.getElementById('v2-toggle-pass') as HTMLButtonElement | null;
+    const alertBox = document.getElementById('v2-auth-alert') as HTMLDivElement | null;
+    const sessionBanner = document.getElementById('v2-session-banner') as HTMLDivElement | null;
+    const sessionName = document.getElementById('v2-session-name') as HTMLElement | null;
+    const sessionLogout = document.getElementById('v2-session-logout') as HTMLButtonElement | null;
+
+    function showAlert(msg: string, isError = true) {
+      if (!alertBox) return;
+      alertBox.hidden = false;
+      alertBox.textContent = msg;
+      alertBox.className = `v2-alert ${isError ? 'v2-alert-error' : 'v2-alert-success'}`;
+    }
+
+    togglePassBtn?.addEventListener('click', () => {
+      if (!passInput || !togglePassBtn) return;
+      const showing = passInput.type === 'text';
+      passInput.type = showing ? 'password' : 'text';
+      togglePassBtn.textContent = showing ? 'Lihat' : 'Sembunyikan';
+    });
+
+    async function checkSession() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('logout') === '1') {
+        await logoutAdmin();
+        await logoutPenulis();
+        window.history.replaceState({}, '', `${basePath}/v2/admin/login`);
+        showAlert('Anda telah keluar dari sesi Studio Redaksi.', false);
+        return;
+      }
+
+      const admin = await getAdminUser();
+      if (admin) {
+        if (sessionBanner && sessionName) {
+          sessionName.textContent = admin.name || admin.email || 'Redaksi';
+          sessionBanner.hidden = false;
+        }
+        return;
+      }
+
+      const penulis = await getPenulisUser();
+      if (penulis) {
+        if (sessionBanner && sessionName) {
+          sessionName.textContent = `${penulis.nama} (Penulis)`;
+          sessionBanner.hidden = false;
+        }
+      }
+    }
+
+    sessionLogout?.addEventListener('click', async () => {
+      await logoutAdmin();
+      await logoutPenulis();
+      if (sessionBanner) sessionBanner.hidden = true;
+      showAlert('Sesi sebelumnya ditutup. Silakan masuk dengan akun lain.', false);
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!userInput || !passInput || !submitBtn) return;
+
+      const identifier = userInput.value.trim();
+      const password = passInput.value;
+      if (!identifier || !password) {
+        showAlert('Nama pengguna/email dan kata sandi wajib diisi.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memverifikasi...';
+      if (alertBox) alertBox.hidden = true;
+
+      try {
+        const adminRes = await loginAdmin(identifier, password);
+        if (adminRes && adminRes.success) {
+          showAlert('Berhasil masuk sebagai Redaksi. Mengalihkan...', false);
+          window.location.href = `${basePath}/v2/admin`;
+          return;
+        }
+
+        const penulisRes = await loginPenulis(identifier, password);
+        if (penulisRes && penulisRes.success) {
+          showAlert('Berhasil masuk sebagai Penulis. Mengalihkan...', false);
+          window.location.href = `${basePath}/v2/admin`;
+          return;
+        }
+
+        showAlert(
+          adminRes?.message ||
+            penulisRes?.message ||
+            'Nama pengguna atau kata sandi tidak cocok.'
+        );
+      } catch (_err) {
+        showAlert('Gagal menghubungi server autentikasi. Periksa koneksi Anda.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Masuk ke Studio Redaksi →';
+      }
+    });
+
+    checkSession();
+  </script>
+</V2Layout>
+
+<style>
+  .v2-login-section {
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+    background: var(--v2-paper);
+  }
+
+  .v2-login-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .v2-login-facts {
+    margin: 2rem 0 0;
+    border-top: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-login-facts > div {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--v2-rule);
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 1rem;
+  }
+
+  .v2-login-facts dt {
+    font-family: var(--v2-font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-login-facts dd {
+    margin: 0;
+    font-family: var(--v2-font-body);
+    font-size: 0.95rem;
+    color: var(--v2-ink);
+  }
+
+  .v2-login-card {
+    background: var(--v2-surface, #f8f7f3);
+    border: 1px solid var(--v2-rule-strong);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .v2-session-banner {
+    border: 1px solid var(--v2-teal);
+    background: rgba(15, 81, 67, 0.07);
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .v2-session-text {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    color: var(--v2-teal);
+  }
+
+  .v2-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .v2-pass-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--v2-font-mono);
+    font-size: 0.72rem;
+    color: var(--v2-indigo);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .v2-btn-full {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .v2-login-hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--v2-ink-muted);
+    text-align: center;
+  }
+
+  .v2-login-hint a {
+    color: var(--v2-indigo);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .v2-login-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .v2-login-facts > div {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>
