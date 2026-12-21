@@ -209,9 +209,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <option value="drama">Naskah Drama</option>
               </select>
             </div>
-            <p class="v2-source-note">
-              Seluruh sampul dibaca langsung dari <strong>Google Drive (backend Apps Script)</strong> sebagai satu sumber data utama — tidak memakai fallback gambar dari repositori.
-            </p>
             <div class="v2-table-wrap">
               <table class="v2-table">
                 <thead>
@@ -288,12 +285,10 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
               </div>
 
               <div class="v2-field v2-span-2">
-                <label for="ed-cover-file">Foto Sampul (diunggah langsung ke Google Drive backend)</label>
+                <label for="ed-cover-file">Foto Sampul (opsional)</label>
                 <input type="file" id="ed-cover-file" accept="image/*" class="v2-input" />
                 <input type="hidden" id="ed-cover-url" />
-                <p id="ed-cover-status" class="v2-field-hint">
-                  Gambar akan dikompresi otomatis lalu disimpan di Google Drive folder RuangSastra_Media.
-                </p>
+                <p id="ed-cover-status" class="v2-field-hint" hidden></p>
                 <div id="ed-cover-preview" class="v2-cover-preview" hidden>
                   <img id="ed-cover-img" src="" alt="Pratinjau sampul" />
                 </div>
@@ -687,7 +682,10 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
       (document.getElementById('ed-id') as HTMLInputElement).value = '';
       (document.getElementById('ed-cover-url') as HTMLInputElement).value = '';
       const statusEl = document.getElementById('ed-cover-status');
-      if (statusEl) statusEl.textContent = 'Gambar akan dikompresi otomatis lalu disimpan di Google Drive folder RuangSastra_Media.';
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.hidden = true;
+      }
       const preview = document.getElementById('ed-cover-preview');
       if (preview) preview.hidden = true;
     }
