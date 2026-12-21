@@ -296,6 +296,57 @@ function formatDateID(date: Date): string {
       </div>
     </section>
   )}
+  <script>
+    import { fetchAllKarya, formatDriveImageUrl, type KaryaInput } from '../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const getCover = (k: KaryaInput, fallbackName: string) => {
+      const raw = (k.cover_image_url || (k as any).cover_image || (k as any).coverImage || '').toString().trim();
+      return (raw ? formatDriveImageUrl(raw) || raw : '') || `${basePath}/images/v2/${fallbackName}`;
+    };
+
+    fetchAllKarya()
+      .then((items) => {
+        const published = items.filter((k) => !k.status || k.status === 'published');
+        const drama = published.find((k) => k.category === 'drama');
+        const puisi = published.find((k) => k.category === 'puisi');
+
+        const dramaCard = document.querySelector('.v2-panel-teal');
+        if (drama && dramaCard) {
+          const title = dramaCard.querySelector('.v2-panel-title');
+          const desc = dramaCard.querySelector('.v2-panel-desc');
+          const img = dramaCard.querySelector('.v2-panel-media img') as HTMLImageElement | null;
+          const link = dramaCard.querySelector('.v2-panel-footer a') as HTMLAnchorElement | null;
+          const authorMeta = dramaCard.querySelector('.v2-panel-footer .v2-panel-meta');
+          if (title) title.textContent = drama.title;
+          if (desc) desc.textContent = drama.description || '';
+          if (img) {
+            img.src = getCover(drama, 'cat-drama.png');
+            img.alt = drama.title;
+          }
+          if (link) link.href = `${basePath}/v2/karya/baca?slug=${encodeURIComponent(drama.slug || drama.id || '')}`;
+          if (authorMeta) authorMeta.textContent = drama.author || '';
+        }
+
+        const puisiCard = document.querySelector('.v2-panel-paper');
+        if (puisi && puisiCard) {
+          const title = puisiCard.querySelector('.v2-panel-title');
+          const desc = puisiCard.querySelector('.v2-panel-desc');
+          const img = puisiCard.querySelector('.v2-panel-media img') as HTMLImageElement | null;
+          const link = puisiCard.querySelector('.v2-panel-footer a.v2-btn') as HTMLAnchorElement | null;
+          const copy = puisiCard.querySelector('.v2-stage-copy-dark');
+          if (title) title.textContent = puisi.title;
+          if (desc) desc.textContent = puisi.description || '';
+          if (img) {
+            img.src = getCover(puisi, 'cat-puisi.png');
+            img.alt = puisi.title;
+          }
+          if (link) link.href = `${basePath}/v2/karya/baca?slug=${encodeURIComponent(puisi.slug || puisi.id || '')}`;
+          if (copy) copy.textContent = puisi.author + (puisi.author_grade ? ` — ${puisi.author_grade}` : '');
+        }
+      })
+      .catch(() => {});
+  </script>
 </V2Layout>
 
 <style>

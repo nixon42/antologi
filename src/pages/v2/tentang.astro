@@ -145,6 +145,45 @@ const formatList = [
       </div>
     </div>
   </section>
+  <script>
+    import { getFullData } from '../../lib/appsscript';
+
+    getFullData()
+      .then((dump) => {
+        const karya = Array.isArray(dump?.karya)
+          ? dump.karya.filter((k) => !k.status || k.status === 'published')
+          : [];
+        const quotes = Array.isArray(dump?.quotes) ? dump.quotes : [];
+        if (!karya.length && !quotes.length) return;
+
+        const note = document.querySelector('.v2-mono-note');
+        if (note) {
+          note.textContent = `${karya.length} karya & ${quotes.length} kutipan terarsip`;
+        }
+
+        const counts: Record<string, number> = {
+          ilmiah: karya.filter((k) => k.category === 'ilmiah').length,
+          puisi: karya.filter((k) => k.category === 'puisi').length,
+          cerpen: karya.filter((k) => k.category === 'cerpen').length,
+          antologi: karya.filter((k) => k.category === 'antologi').length,
+          drama: karya.filter((k) => k.category === 'drama').length,
+          quotes: quotes.length,
+        };
+
+        document.querySelectorAll<HTMLAnchorElement>('.v2-format-card').forEach((card) => {
+          const href = card.getAttribute('href') || '';
+          const countEl = card.querySelector('.v2-format-count');
+          if (!countEl) return;
+          if (href.includes('category=ilmiah')) countEl.textContent = `${counts.ilmiah} arsip`;
+          else if (href.includes('category=puisi')) countEl.textContent = `${counts.puisi} arsip`;
+          else if (href.includes('category=cerpen')) countEl.textContent = `${counts.cerpen} arsip`;
+          else if (href.includes('category=antologi')) countEl.textContent = `${counts.antologi} arsip`;
+          else if (href.includes('category=drama')) countEl.textContent = `${counts.drama} arsip`;
+          else if (href.includes('/v2/quotes')) countEl.textContent = `${counts.quotes} arsip`;
+        });
+      })
+      .catch(() => {});
+  </script>
 </V2Layout>
 
 <style>

@@ -127,6 +127,116 @@ const posterTones = ['indigo', 'paper', 'teal', 'paper-soft'] as const;
       </div>
     </div>
   </section>
+  <script>
+    import { getFullData } from '../../lib/appsscript';
+
+    const grid = document.getElementById('v2-poster-grid');
+    const countEl = document.getElementById('v2-quotes-count');
+    const emptyEl = document.getElementById('v2-quotes-empty');
+    const tabsContainer = document.querySelector('.v2-filter-tabs');
+    const tones = ['indigo', 'paper', 'teal', 'vermilion'];
+
+    const escapeHtml = (s: string | undefined | null) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    function wireCopyButtons() {
+      grid?.querySelectorAll<HTMLButtonElement>('.v2-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy') || '';
+          const label = btn.querySelector('.v2-copy-label');
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          if (label) {
+            label.textContent = 'Tersalin';
+            setTimeout(() => (label.textContent = 'Salin Kutipan'), 1800);
+          }
+        });
+      });
+    }
+
+    function wireFilterTabs() {
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.v2-filter-tabs .v2-tab'));
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('#v2-poster-grid .v2-poster-card'));
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.getAttribute('data-filter') || tab.getAttribute('data-category') || 'all';
+          tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+          let visible = 0;
+          cards.forEach((c) => {
+            const match = cat === 'all' || (c.getAttribute('data-category') || '') === cat;
+            c.hidden = !match;
+            if (match) visible += 1;
+          });
+          if (countEl) countEl.textContent = `${visible} kutipan`;
+          if (emptyEl) emptyEl.hidden = visible > 0;
+        });
+      });
+    }
+
+    getFullData()
+      .then((dump) => {
+        const list = Array.isArray(dump?.quotes) ? dump.quotes : [];
+        if (!list.length || !grid) return;
+
+        grid.innerHTML = list
+          .map((item, idx) => {
+            const tone = tones[idx % tones.length];
+            const cat = item.category || 'Inspirasi Sastra';
+            const copyText = `"${item.quote}" — ${item.author}`;
+            return `
+              <article class="v2-poster-card v2-poster-${tone}" data-category="${escapeHtml(cat)}">
+                <div class="v2-poster-top">
+                  <span class="v2-poster-glyph" aria-hidden="true">“</span>
+                  <span class="v2-poster-meta">${String(idx + 1).padStart(2, '0')} · ${escapeHtml(cat)}</span>
+                </div>
+                <blockquote class="v2-poster-quote">${escapeHtml(item.quote)}</blockquote>
+                <div class="v2-poster-bottom">
+                  <div class="v2-poster-attrib">
+                    <strong class="v2-poster-author">${escapeHtml(item.author)}</strong>
+                    ${item.source ? `<span class="v2-poster-source">${escapeHtml(item.source)}</span>` : ''}
+                  </div>
+                  <button type="button" class="v2-copy-btn" data-copy="${escapeHtml(copyText)}">
+                    <span class="v2-copy-label">Salin Kutipan</span>
+                  </button>
+                </div>
+              </article>`;
+          })
+          .join('');
+
+        if (tabsContainer) {
+          const cats: Record<string, number> = {};
+          list.forEach((q) => {
+            const c = q.category || 'Inspirasi Sastra';
+            cats[c] = (cats[c] || 0) + 1;
+          });
+          tabsContainer.innerHTML =
+            `<button type="button" class="v2-tab is-active" data-category="all">Semua (${list.length})</button>` +
+            Object.entries(cats)
+              .map(([c, n]) => `<button type="button" class="v2-tab" data-category="${escapeHtml(c)}">${escapeHtml(c)} (${n})</button>`)
+              .join('');
+        }
+
+        if (countEl) countEl.textContent = `${list.length} kutipan`;
+        if (emptyEl) emptyEl.hidden = true;
+        wireCopyButtons();
+        wireFilterTabs();
+      })
+      .catch(() => {});
+  </script>
 </V2Layout>
 
 <script>
