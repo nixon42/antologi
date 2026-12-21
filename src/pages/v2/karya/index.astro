@@ -313,11 +313,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     import { fetchAllKarya, formatDriveImageUrl, type KaryaInput } from '../../../lib/appsscript';
 
     const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-    const gridEl = document.getElementById('v2-karya-grid');
+    const gridEl = document.getElementById('v2-archive-grid');
     const tabs = Array.from(document.querySelectorAll('.v2-tab[data-category]'));
-    const statusEl = document.getElementById('v2-filter-status');
-    const emptyEl = document.getElementById('v2-karya-empty');
-    const searchInput = document.getElementById('v2-karya-search') as HTMLInputElement | null;
+    const statusEl = document.getElementById('v2-karya-status');
+    const emptyEl = document.getElementById('v2-archive-empty');
+    const searchInput = document.getElementById('v2-karya-search-input') as HTMLInputElement | null;
 
     const categoryLabels: Record<string, string> = {
       ilmiah: 'Karya Tulis Ilmiah',
@@ -403,26 +403,34 @@ const pad = (n: number) => String(n).padStart(2, '0');
       });
 
       // Re-apply active tab & search filter against freshly synced DOM cards
-      const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
-      const activeCat = activeTab?.getAttribute('data-category') || 'all';
-      const q = (searchInput?.value || '').trim().toLowerCase();
-      let visible = 0;
-      gridEl.querySelectorAll<HTMLElement>('.v2-archive-card').forEach((card) => {
-        const cat = card.getAttribute('data-category') || '';
-        const hay = card.getAttribute('data-search') || '';
-        const show = (activeCat === 'all' || cat === activeCat) && (!q || hay.includes(q));
-        card.hidden = !show;
-        if (show) visible += 1;
+      const applyLiveFilters = () => {
+        const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+        const activeCat = activeTab?.getAttribute('data-category') || 'all';
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let visible = 0;
+        gridEl.querySelectorAll<HTMLElement>('.v2-archive-card').forEach((card) => {
+          const cat = card.getAttribute('data-category') || '';
+          const hay = card.getAttribute('data-search') || '';
+          const show = (activeCat === 'all' || cat === activeCat) && (!q || hay.includes(q));
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (statusEl) {
+          statusEl.textContent = q
+            ? `Menampilkan ${visible} karya untuk "${searchInput?.value.trim()}"`
+            : `Menampilkan ${visible} karya`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible > 0;
+          gridEl.style.display = visible === 0 ? 'none' : '';
+        }
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => setTimeout(applyLiveFilters, 0));
       });
-      if (statusEl) {
-        statusEl.textContent = q
-          ? `Menampilkan ${visible} karya untuk "${searchInput?.value.trim()}"`
-          : `Menampilkan ${visible} karya`;
-      }
-      if (emptyEl) {
-        emptyEl.hidden = visible > 0;
-        gridEl.style.display = visible === 0 ? 'none' : '';
-      }
+      searchInput?.addEventListener('input', () => setTimeout(applyLiveFilters, 0));
+      applyLiveFilters();
     }
 
     fetchAllKarya()
