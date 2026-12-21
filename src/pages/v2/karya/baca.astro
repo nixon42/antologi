@@ -1,0 +1,592 @@
+---
+import V2Layout from '../../../layouts/V2Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<V2Layout
+  title="Membaca Karya — Ruang Sastra"
+  description="Pembaca karya Ruang Sastra SMPI Yambu'ul Qur'an langsung dari basis data redaksi."
+  active="karya"
+>
+  <article class="v2-baca-article">
+    <header class="v2-baca-header">
+      <div class="v2-container v2-baca-container">
+        <a href={`${basePath}/v2/karya`} class="v2-back-link">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span>Semua Karya</span>
+        </a>
+
+        <div id="v2-baca-meta" class="v2-baca-meta">Memuat metadata...</div>
+        <h1 id="v2-baca-title" class="v2-baca-title">Memuat karya...</h1>
+        <p id="v2-baca-lead" class="v2-baca-lead"></p>
+
+        <div id="v2-baca-byline" class="v2-baca-byline" hidden>
+          <span id="v2-baca-author" class="v2-baca-author"></span>
+          <span id="v2-baca-grade" class="v2-baca-grade"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="v2-container v2-baca-container">
+      <div id="v2-baca-notfound" class="v2-baca-empty" hidden>
+        <h2>Karya tidak ditemukan</h2>
+        <p>Karya ini mungkin belum diterbitkan, sudah dihapus dari backend, atau alamat tautannya keliru.</p>
+        <a href={`${basePath}/v2/karya`} class="v2-btn v2-btn-indigo">
+          Kembali ke Pojok Baca →
+        </a>
+      </div>
+
+      <div id="v2-baca-body-wrap" hidden>
+        <figure id="v2-baca-figure" class="v2-baca-figure" hidden>
+          <img id="v2-baca-img" src="" alt="" loading="eager" />
+        </figure>
+
+        <div id="v2-baca-extra" class="v2-baca-extra" hidden></div>
+
+        <div id="v2-baca-content" class="v2-baca-prose"></div>
+
+        <footer class="v2-baca-footer">
+          <div class="v2-apresiasi-box">
+            <div>
+              <p class="v2-apresiasi-heading">Sukai karya ini?</p>
+              <p class="v2-apresiasi-note">
+                Berikan apresiasi pembaca untuk menyemangati penulis santri.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="v2-baca-apresiasi-btn"
+              class="v2-btn v2-btn-outline v2-apresiasi-btn"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="square"
+                aria-hidden="true"
+              >
+                <path d="M12 21s-7-4.5-9.5-8.5C.6 9.4 2.4 5 6.5 5c2.2 0 3.7 1.1 4.5 2.4h2C13.8 6.1 15.3 5 17.5 5 21.6 5 23.4 9.4 21.5 12.5 19 16.5 12 21 12 21z" />
+              </svg>
+              <span id="v2-baca-apresiasi-label">Beri Apresiasi</span>
+              <span class="v2-apresiasi-count" id="v2-baca-apresiasi-count">—</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+
+  <section id="v2-baca-related-sec" class="v2-baca-related" hidden>
+    <div class="v2-container">
+      <div class="v2-section-head">
+        <h2>Karya Lainnya</h2>
+        <a href={`${basePath}/v2/karya`} class="v2-inline-link">Lihat semua →</a>
+      </div>
+      <div id="v2-baca-related-grid" class="v2-related-grid"></div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      fetchAllKarya,
+      formatDriveImageUrl,
+      getApresiasiCount,
+      tambahApresiasi,
+      recordVisit,
+      type KaryaInput,
+    } from '../../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const params = new URLSearchParams(window.location.search);
+    const targetSlug = (params.get('slug') || params.get('id') || '').trim();
+
+    const categoryLabels: Record<string, string> = {
+      ilmiah: 'Karya Tulis Ilmiah',
+      puisi: 'Puisi & Prosa',
+      cerpen: 'Cerpen',
+      antologi: 'Antologi',
+      drama: 'Naskah Drama',
+    };
+
+    function escapeHtml(s: string | undefined | null): string {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Simple, safe formatter for plain text / markdown / basic HTML prose from Spreadsheet
+    function renderBody(raw: string): string {
+      const text = String(raw || '').trim();
+      if (!text) return '<p>Isi naskah belum tersedia.</p>';
+
+      // If it already contains structured HTML tags (e.g. poetry-stanza / p / h2), sanitize scripts/iframes only
+      if (/<(p|div|h[1-6]|blockquote|ul|ol|table)\b/i.test(text)) {
+        return text
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+="[^"]*"/gi, '');
+      }
+
+      const blocks = text.split(/\n{2,}/);
+      return blocks
+        .map((block) => {
+          const b = block.trim();
+          if (b.startsWith('### ')) return `<h3>${escapeHtml(b.slice(4))}</h3>`;
+          if (b.startsWith('## ')) return `<h2>${escapeHtml(b.slice(3))}</h2>`;
+          if (b.startsWith('# ')) return `<h2>${escapeHtml(b.slice(2))}</h2>`;
+          if (b.startsWith('> ')) {
+            return `<blockquote><p>${escapeHtml(b.replace(/^>\s?/gm, ''))}</p></blockquote>`;
+          }
+          const formatted = escapeHtml(b)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br />');
+          return `<p>${formatted}</p>`;
+        })
+        .join('\n');
+    }
+
+    function showNotFound() {
+      const meta = document.getElementById('v2-baca-meta');
+      const title = document.getElementById('v2-baca-title');
+      const nf = document.getElementById('v2-baca-notfound');
+      if (meta) meta.textContent = '404 · Tidak ditemukan';
+      if (title) title.textContent = 'Karya tidak tersedia';
+      if (nf) nf.hidden = false;
+    }
+
+    async function load() {
+      if (!targetSlug) {
+        showNotFound();
+        return;
+      }
+
+      let all: KaryaInput[] = [];
+      try {
+        all = await fetchAllKarya();
+      } catch {
+        all = [];
+      }
+
+      const published = all.filter((k) => !k.status || k.status === 'published');
+      const item = all.find(
+        (k) => k.slug === targetSlug || k.id === targetSlug
+      );
+
+      if (!item) {
+        showNotFound();
+        return;
+      }
+
+      const catLabel = item.category_label || categoryLabels[item.category] || item.category;
+      const dateStr = item.publish_date
+        ? new Date(item.publish_date).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+        : '';
+
+      document.title = `${item.title} — Ruang Sastra`;
+
+      const metaEl = document.getElementById('v2-baca-meta');
+      if (metaEl) {
+        const parts = [catLabel];
+        if (dateStr) parts.push(dateStr);
+        if (item.reading_time) parts.push(`${item.reading_time} menit baca`);
+        metaEl.textContent = parts.join(' · ');
+      }
+
+      const titleEl = document.getElementById('v2-baca-title');
+      if (titleEl) titleEl.textContent = item.title;
+
+      const leadEl = document.getElementById('v2-baca-lead');
+      if (leadEl) leadEl.textContent = item.description || '';
+
+      const bylineEl = document.getElementById('v2-baca-byline');
+      const authorEl = document.getElementById('v2-baca-author');
+      const gradeEl = document.getElementById('v2-baca-grade');
+      if (bylineEl && authorEl) {
+        authorEl.textContent = item.author || 'Redaksi Ruang Sastra';
+        if (gradeEl) gradeEl.textContent = item.author_grade || '';
+        bylineEl.hidden = false;
+      }
+
+      const rawCover = (item.cover_image || (item as any).coverImage || '').toString().trim();
+      const coverUrl = rawCover ? formatDriveImageUrl(rawCover) || rawCover : '';
+      const figEl = document.getElementById('v2-baca-figure');
+      const imgEl = document.getElementById('v2-baca-img') as HTMLImageElement | null;
+      if (coverUrl && figEl && imgEl) {
+        imgEl.src = coverUrl;
+        imgEl.alt = item.title;
+        figEl.hidden = false;
+      }
+
+      const extraEl = document.getElementById('v2-baca-extra');
+      if (extraEl) {
+        const blocks: string[] = [];
+        if (item.abstract) {
+          blocks.push(`<h3>Abstrak</h3><p>${escapeHtml(item.abstract)}</p>`);
+        }
+        if (item.supervisor) {
+          blocks.push(`<p class="v2-extra-meta">${escapeHtml(item.supervisor)}</p>`);
+        }
+        if (item.audio_url) {
+          blocks.push(`<h3>Audio Musikalisasi</h3><audio controls preload="none" src="${escapeHtml(item.audio_url)}" style="width:100%"></audio>`);
+        }
+        if (item.stage_setting) {
+          blocks.push(`<h3>Latar Panggung</h3><p>${escapeHtml(item.stage_setting)}</p>`);
+        }
+        if (item.pdf_url) {
+          blocks.push(`<p><a class="v2-inline-link" href="${escapeHtml(item.pdf_url)}" target="_blank" rel="noopener noreferrer">Unduh Dokumen PDF →</a></p>`);
+        }
+        if (blocks.length) {
+          extraEl.innerHTML = blocks.join('');
+          extraEl.hidden = false;
+        }
+      }
+
+      const contentEl = document.getElementById('v2-baca-content');
+      if (contentEl) {
+        contentEl.innerHTML = renderBody(item.content || '');
+      }
+
+      const wrap = document.getElementById('v2-baca-body-wrap');
+      if (wrap) wrap.hidden = false;
+
+      // Visit tracking (genuine analytics)
+      recordVisit({
+        category: 'karya',
+        path: window.location.pathname + window.location.search,
+        title: item.title,
+        slug: item.slug || item.id || targetSlug,
+      }).catch(() => {});
+
+      // Apresiasi
+      const btn = document.getElementById('v2-baca-apresiasi-btn') as HTMLButtonElement | null;
+      const countEl = document.getElementById('v2-baca-apresiasi-count');
+      const labelEl = document.getElementById('v2-baca-apresiasi-label');
+      const karyaKey = item.slug || item.id || targetSlug;
+      if (btn && countEl) {
+        getApresiasiCount(karyaKey)
+          .then((c) => (countEl.textContent = String(c)))
+          .catch(() => (countEl.textContent = '0'));
+
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const next = await tambahApresiasi(karyaKey);
+            countEl.textContent = String(next);
+            btn.classList.add('is-clapped');
+            if (labelEl) labelEl.textContent = 'Terima Kasih';
+          } finally {
+            setTimeout(() => (btn.disabled = false), 300);
+          }
+        });
+      }
+
+      // Related works from backend
+      const related = published
+        .filter((k) => (k.slug || k.id) !== karyaKey)
+        .slice(0, 3);
+      const relSec = document.getElementById('v2-baca-related-sec');
+      const relGrid = document.getElementById('v2-baca-related-grid');
+      if (related.length && relSec && relGrid) {
+        relGrid.innerHTML = related
+          .map((k) => {
+            const slug = encodeURIComponent(k.slug || k.id || '');
+            const cLabel = k.category_label || categoryLabels[k.category] || k.category;
+            return `
+              <a href="${basePath}/v2/karya/baca?slug=${slug}" class="v2-related-card">
+                <div class="v2-related-meta">${escapeHtml(cLabel)}</div>
+                <h3 class="v2-related-title">${escapeHtml(k.title)}</h3>
+                <p class="v2-related-author">${escapeHtml(k.author)}</p>
+              </a>`;
+          })
+          .join('');
+        relSec.hidden = false;
+      }
+    }
+
+    load();
+  </script>
+</V2Layout>
+
+<style is:global>
+  .v2-baca-article {
+    background: var(--v2-paper);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .v2-baca-header {
+    padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(1.75rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--v2-rule);
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .v2-baca-container {
+    max-width: 760px;
+  }
+
+  .v2-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--v2-font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--v2-indigo);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .v2-back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .v2-baca-meta {
+    font-family: var(--v2-font-mono);
+    font-size: 0.78rem;
+    color: var(--v2-ink-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .v2-baca-title {
+    margin: 0;
+    font-family: var(--v2-font-display);
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--v2-ink);
+    text-wrap: balance;
+  }
+
+  .v2-baca-lead {
+    margin: 1rem 0 0;
+    font-family: var(--v2-font-body);
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-baca-byline {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-size: 0.92rem;
+  }
+
+  .v2-baca-author {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    color: var(--v2-ink);
+  }
+
+  .v2-baca-grade {
+    font-family: var(--v2-font-body);
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-baca-figure {
+    margin: 0 0 2rem;
+    border: 1px solid var(--v2-rule-strong);
+    background: #162857;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .v2-baca-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .v2-baca-extra {
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .v2-baca-extra h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--v2-font-display);
+    font-size: 1rem;
+  }
+
+  .v2-baca-prose {
+    font-family: var(--v2-font-body);
+    font-size: 1.08rem;
+    line-height: 1.78;
+    color: var(--v2-ink);
+  }
+
+  .v2-baca-prose p {
+    margin: 0 0 1.25em;
+  }
+
+  .v2-baca-prose h2,
+  .v2-baca-prose h3 {
+    font-family: var(--v2-font-display);
+    margin: 1.75em 0 0.5em;
+    line-height: 1.2;
+  }
+
+  .v2-baca-prose blockquote {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.25rem;
+    border-left: 1px solid var(--v2-indigo);
+    font-style: italic;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-baca-prose .poetry-stanza {
+    white-space: pre-wrap;
+    font-style: italic;
+    margin: 1.5rem 0;
+    line-height: 1.9;
+  }
+
+  .v2-baca-prose .fleuron-divider {
+    text-align: center;
+    color: var(--v2-vermilion);
+    margin: 1.75rem 0;
+    font-size: 1.25rem;
+  }
+
+  .v2-baca-footer {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--v2-rule-strong);
+  }
+
+  .v2-apresiasi-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .v2-apresiasi-heading {
+    margin: 0;
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+  }
+
+  .v2-apresiasi-note {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--v2-ink-muted);
+  }
+
+  .v2-apresiasi-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .v2-apresiasi-btn.is-clapped {
+    background: var(--v2-vermilion);
+    border-color: var(--v2-vermilion);
+    color: #f4f4ef;
+  }
+
+  .v2-apresiasi-count {
+    font-family: var(--v2-font-mono);
+    font-variant-numeric: tabular-nums;
+    padding-left: 0.5rem;
+    border-left: 1px solid currentColor;
+  }
+
+  .v2-baca-empty {
+    border: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+    padding: 2rem;
+    max-width: 560px;
+  }
+
+  .v2-baca-empty h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--v2-font-display);
+  }
+
+  .v2-baca-related {
+    padding: clamp(2.5rem, 5vw, 4rem) 0;
+    border-top: 1px solid var(--v2-rule-strong);
+    background: #f8f7f3;
+  }
+
+  .v2-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .v2-related-card {
+    display: block;
+    border: 1px solid var(--v2-rule-strong);
+    background: var(--v2-paper);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 140ms ease;
+  }
+
+  .v2-related-card:hover {
+    border-color: var(--v2-indigo);
+  }
+
+  .v2-related-meta {
+    font-family: var(--v2-font-mono);
+    font-size: 0.72rem;
+    color: var(--v2-ink-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .v2-related-title {
+    margin: 0;
+    font-family: var(--v2-font-display);
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--v2-ink);
+  }
+
+  .v2-related-author {
+    margin: 0.5rem 0 0;
+    font-size: 0.88rem;
+    color: var(--v2-ink-muted);
+  }
+
+  @media (max-width: 760px) {
+    .v2-related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

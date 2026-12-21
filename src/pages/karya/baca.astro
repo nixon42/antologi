@@ -1,0 +1,199 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout
+  title="Membaca Karya — Ruang Sastra SMPI Yambu'ul Qur'an"
+  description="Halaman baca karya dinamis langsung dari basis data Google Spreadsheet & Drive."
+>
+  <article class="wrap py-10 md:py-16 max-w-3xl mx-auto">
+    <a
+      href={`${basePath}/karya`}
+      class="inline-flex items-center gap-2 mono text-xs text-[var(--crimson)] hover:underline mb-8 no-underline"
+    >
+      ← Kembali ke Pojok Baca
+    </a>
+
+    <div id="v1-baca-notfound" class="hidden border border-[var(--rule-strong)] bg-[var(--paper-card)] p-8">
+      <h1 class="font-['Fraunces',serif] text-2xl font-bold text-[var(--ink)] mb-2">Karya tidak ditemukan</h1>
+      <p class="font-['Source_Serif_4',serif] text-[var(--ink-soft)] mb-5">
+        Karya ini belum diterbitkan atau sudah dihapus dari basis data redaksi.
+      </p>
+      <a href={`${basePath}/karya`} class="btn-literary btn-literary-solid no-underline">
+        Kembali ke Pojok Baca
+      </a>
+    </div>
+
+    <div id="v1-baca-wrap">
+      <div id="v1-baca-meta" class="mono text-xs text-[var(--gold)] uppercase tracking-wider mb-3">
+        Memuat karya...
+      </div>
+      <h1 id="v1-baca-title" class="font-['Fraunces',serif] text-3xl md:text-4xl font-bold text-[var(--ink)] leading-tight mb-4">
+        Memuat...
+      </h1>
+      <p id="v1-baca-lead" class="font-['Source_Serif_4',serif] italic text-lg text-[var(--ink-soft)] leading-relaxed mb-6"></p>
+
+      <div id="v1-baca-byline" class="hidden pb-6 mb-8 border-b border-[var(--rule-strong)]">
+        <strong id="v1-baca-author" class="font-['Fraunces',serif] text-base text-[var(--ink)] block"></strong>
+        <span id="v1-baca-grade" class="mono text-xs text-[var(--ink-faint)]"></span>
+      </div>
+
+      <figure id="v1-baca-figure" class="hidden mb-8 border border-[var(--rule-strong)] bg-[var(--paper-deep)] overflow-hidden">
+        <img id="v1-baca-img" src="" alt="" class="w-full h-auto object-cover block" loading="eager" />
+      </figure>
+
+      <div id="v1-baca-content" class="prose-literary font-['Source_Serif_4',serif] text-base md:text-lg leading-relaxed text-[var(--ink)] space-y-4"></div>
+
+      <div id="v1-baca-actions" class="hidden mt-10 pt-6 border-t border-[var(--rule-strong)] flex items-center justify-between flex-wrap gap-4">
+        <button
+          type="button"
+          id="v1-baca-apresiasi"
+          class="btn-literary inline-flex items-center gap-2 cursor-pointer"
+        >
+          <span id="v1-baca-apresiasi-label">Beri Apresiasi</span>
+          <span id="v1-baca-apresiasi-count" class="mono font-semibold">—</span>
+        </button>
+        <a href={`${basePath}/karya`} class="mono text-xs text-[var(--crimson)] hover:underline no-underline">
+          Jelajahi Karya Lainnya →
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    import {
+      fetchAllKarya,
+      formatDriveImageUrl,
+      getApresiasiCount,
+      tambahApresiasi,
+      recordVisit,
+      type KaryaInput,
+    } from '../../lib/appsscript';
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = (params.get('slug') || params.get('id') || '').trim();
+
+    const categoryLabels: Record<string, string> = {
+      ilmiah: 'Karya Tulis Ilmiah',
+      puisi: 'Puisi & Prosa',
+      cerpen: 'Cerpen',
+      antologi: 'Antologi',
+      drama: 'Naskah Drama',
+    };
+
+    function escapeHtml(s: string | undefined | null): string {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderBody(raw: string): string {
+      const text = String(raw || '').trim();
+      if (!text) return '<p>Isi naskah belum tersedia.</p>';
+      if (/<(p|div|h[1-6]|blockquote|ul|ol|table)\b/i.test(text)) {
+        return text
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+="[^"]*"/gi, '');
+      }
+      return text
+        .split(/\n{2,}/)
+        .map((block) => {
+          const b = block.trim();
+          if (b.startsWith('## ')) return `<h2 class="font-['Fraunces',serif] text-2xl font-bold mt-6 mb-2">${escapeHtml(b.slice(3))}</h2>`;
+          if (b.startsWith('### ')) return `<h3 class="font-['Fraunces',serif] text-xl font-bold mt-5 mb-2">${escapeHtml(b.slice(4))}</h3>`;
+          const html = escapeHtml(b)
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br />');
+          return `<p>${html}</p>`;
+        })
+        .join('\n');
+    }
+
+    async function load() {
+      const wrap = document.getElementById('v1-baca-wrap');
+      const nf = document.getElementById('v1-baca-notfound');
+      if (!slug) {
+        wrap?.classList.add('hidden');
+        nf?.classList.remove('hidden');
+        return;
+      }
+
+      let all: KaryaInput[] = [];
+      try {
+        all = await fetchAllKarya();
+      } catch {
+        all = [];
+      }
+
+      const item = all.find((k) => k.slug === slug || k.id === slug);
+      if (!item) {
+        wrap?.classList.add('hidden');
+        nf?.classList.remove('hidden');
+        return;
+      }
+
+      document.title = `${item.title} — Ruang Sastra`;
+      const metaEl = document.getElementById('v1-baca-meta');
+      const titleEl = document.getElementById('v1-baca-title');
+      const leadEl = document.getElementById('v1-baca-lead');
+      const bylineEl = document.getElementById('v1-baca-byline');
+      const authorEl = document.getElementById('v1-baca-author');
+      const gradeEl = document.getElementById('v1-baca-grade');
+      const figEl = document.getElementById('v1-baca-figure');
+      const imgEl = document.getElementById('v1-baca-img') as HTMLImageElement | null;
+      const contentEl = document.getElementById('v1-baca-content');
+      const actionsEl = document.getElementById('v1-baca-actions');
+
+      if (metaEl) metaEl.textContent = item.category_label || categoryLabels[item.category] || item.category;
+      if (titleEl) titleEl.textContent = item.title;
+      if (leadEl) leadEl.textContent = item.description || '';
+      if (bylineEl && authorEl) {
+        authorEl.textContent = item.author || 'Redaksi Ruang Sastra';
+        if (gradeEl) gradeEl.textContent = item.author_grade || '';
+        bylineEl.classList.remove('hidden');
+      }
+
+      const rawCover = (item.cover_image || (item as any).coverImage || '').toString().trim();
+      if (rawCover && figEl && imgEl) {
+        imgEl.src = formatDriveImageUrl(rawCover) || rawCover;
+        imgEl.alt = item.title;
+        figEl.classList.remove('hidden');
+      }
+
+      if (contentEl) contentEl.innerHTML = renderBody(item.content || '');
+      actionsEl?.classList.remove('hidden');
+
+      const key = item.slug || item.id || slug;
+      recordVisit({
+        category: 'karya',
+        path: window.location.pathname + window.location.search,
+        title: item.title,
+        slug: key,
+      }).catch(() => {});
+
+      const btn = document.getElementById('v1-baca-apresiasi') as HTMLButtonElement | null;
+      const countEl = document.getElementById('v1-baca-apresiasi-count');
+      const labelEl = document.getElementById('v1-baca-apresiasi-label');
+      if (btn && countEl) {
+        getApresiasiCount(key).then((c) => (countEl.textContent = String(c))).catch(() => (countEl.textContent = '0'));
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const next = await tambahApresiasi(key);
+            countEl.textContent = String(next);
+            if (labelEl) labelEl.textContent = 'Terima Kasih';
+          } finally {
+            setTimeout(() => (btn.disabled = false), 300);
+          }
+        });
+      }
+    }
+
+    load();
+  </script>
+</Layout>

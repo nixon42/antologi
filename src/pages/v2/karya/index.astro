@@ -153,7 +153,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               data-search={searchHaystack}
             >
               <a
-                href={`${basePath}/v2/karya/${k.id}`}
+                href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(k.id)}`}
                 class="v2-archive-link"
               >
                 <div
@@ -307,6 +307,131 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
       applyFilters(false);
     })();
+  </script>
+
+  <script>
+    import { fetchAllKarya, formatDriveImageUrl, type KaryaInput } from '../../../lib/appsscript';
+
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const gridEl = document.getElementById('v2-karya-grid');
+    const tabs = Array.from(document.querySelectorAll('.v2-tab[data-category]'));
+    const statusEl = document.getElementById('v2-filter-status');
+    const emptyEl = document.getElementById('v2-karya-empty');
+    const searchInput = document.getElementById('v2-karya-search') as HTMLInputElement | null;
+
+    const categoryLabels: Record<string, string> = {
+      ilmiah: 'Karya Tulis Ilmiah',
+      puisi: 'Puisi & Prosa',
+      cerpen: 'Cerpen',
+      antologi: 'Antologi',
+      drama: 'Naskah Drama',
+    };
+
+    const escapeHtml = (s: string | undefined | null) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const isAltNavy = (cat: string) => cat === 'ilmiah' || cat === 'drama';
+
+    function formatDate(raw?: string) {
+      if (!raw) return '';
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function renderFromBackend(items: KaryaInput[]) {
+      if (!gridEl) return;
+      const published = items.filter((k) => !k.status || k.status === 'published');
+      if (!published.length) return;
+
+      gridEl.innerHTML = published
+        .map((k) => {
+          const slug = k.slug || k.id || '';
+          const catLabel = k.category_label || categoryLabels[k.category] || k.category;
+          const rawCover = (k.cover_image || (k as any).coverImage || '').toString().trim();
+          const coverUrl = rawCover ? formatDriveImageUrl(rawCover) || rawCover : '';
+          const fallback = `${basePath}/images/v2/cat-${k.category || 'cerpen'}.png`;
+          const dateText = formatDate(k.publish_date);
+          const haystack = [k.title, k.description, k.author, k.author_grade || '', catLabel]
+            .join(' ')
+            .toLowerCase();
+
+          return `
+            <article class="v2-archive-card" data-category="${escapeHtml(k.category)}" data-search="${escapeHtml(haystack)}">
+              <a href="${basePath}/v2/karya/baca?slug=${encodeURIComponent(slug)}" class="v2-archive-link">
+                <div class="v2-archive-media ${isAltNavy(k.category) ? 'v2-art-navy-alt' : ''}">
+                  <img
+                    src="${escapeHtml(coverUrl || fallback)}"
+                    alt="${escapeHtml(k.title)}"
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='${fallback}';"
+                  />
+                </div>
+                <div class="v2-archive-body">
+                  <div class="v2-meta-line">
+                    <span>${escapeHtml(catLabel)}</span>
+                    ${k.reading_time ? `<span aria-hidden="true">·</span><span>${Number(k.reading_time)} mnt baca</span>` : ''}
+                    ${dateText ? `<span aria-hidden="true">·</span><span>${escapeHtml(dateText)}</span>` : ''}
+                  </div>
+                  <h2 class="v2-archive-title">${escapeHtml(k.title)}</h2>
+                  <p class="v2-archive-desc">${escapeHtml(k.description || '')}</p>
+                  <div class="v2-archive-foot">
+                    <span class="v2-archive-author">${escapeHtml(k.author)}${k.author_grade ? ` — ${escapeHtml(k.author_grade)}` : ''}</span>
+                    <span class="v2-archive-cta" aria-hidden="true">Baca →</span>
+                  </div>
+                </div>
+              </a>
+            </article>`;
+        })
+        .join('');
+
+      // Update counts on tabs
+      const counts: Record<string, number> = { all: published.length };
+      published.forEach((k) => {
+        counts[k.category] = (counts[k.category] || 0) + 1;
+      });
+      tabs.forEach((tab) => {
+        const cat = tab.getAttribute('data-category') || 'all';
+        const cEl = tab.querySelector('.v2-tab-count');
+        if (cEl) cEl.textContent = String(counts[cat] || 0);
+      });
+
+      // Re-apply active tab & search filter against freshly synced DOM cards
+      const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      const activeCat = activeTab?.getAttribute('data-category') || 'all';
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let visible = 0;
+      gridEl.querySelectorAll<HTMLElement>('.v2-archive-card').forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const hay = card.getAttribute('data-search') || '';
+        const show = (activeCat === 'all' || cat === activeCat) && (!q || hay.includes(q));
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (statusEl) {
+        statusEl.textContent = q
+          ? `Menampilkan ${visible} karya untuk "${searchInput?.value.trim()}"`
+          : `Menampilkan ${visible} karya`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+        gridEl.style.display = visible === 0 ? 'none' : '';
+      }
+    }
+
+    fetchAllKarya()
+      .then((items) => {
+        if (Array.isArray(items) && items.length > 0) {
+          renderFromBackend(items);
+        }
+      })
+      .catch(() => {});
   </script>
 </V2Layout>
 

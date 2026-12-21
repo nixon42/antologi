@@ -108,7 +108,7 @@ function formatDateID(date: Date): string {
               )}
 
               <div class="v2-panel-footer">
-                <a href={`${basePath}/v2/karya/${featuredDrama.id}`} class="v2-btn v2-btn-light">
+                <a href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(featuredDrama.id)}`} class="v2-btn v2-btn-light">
                   <span>Baca Naskah Lengkap</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14"></path>
@@ -177,7 +177,7 @@ function formatDateID(date: Date): string {
               )}
 
               <div class="v2-panel-footer">
-                <a href={`${basePath}/v2/karya/${featuredPuisi.id}`} class="v2-btn v2-btn-indigo">
+                <a href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(featuredPuisi.id)}`} class="v2-btn v2-btn-indigo">
                   <span>Buka Bait &amp; Audio</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14"></path>
@@ -262,7 +262,7 @@ function formatDateID(date: Date): string {
           {archiveEntries.map((item) => {
             const art = getStageArt(item.data.category);
             return (
-              <a href={`${basePath}/v2/karya/${item.id}`} class="v2-archive-row">
+              <a href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(item.id)}`} class="v2-archive-row">
                 <div class="v2-archive-thumb" style={`background-color: ${art.bg};`}>
                   <img src={art.src} alt={art.alt} width="400" height="300" loading="lazy" />
                 </div>

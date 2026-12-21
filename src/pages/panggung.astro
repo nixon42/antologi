@@ -60,7 +60,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
           <div class="pt-3 border-t border-[var(--rule)] flex items-center justify-between">
             <span class="mono text-xs text-[var(--ink-faint)]">Sutradara: Ust. Fauzi</span>
-            <a href={`${basePath}/karya/naskah-drama-layar-terkembang`} class="btn-literary !py-1 !px-3 !text-xs">
+            <a href={`${basePath}/karya/baca?slug=naskah-drama-layar-terkembang`} class="btn-literary !py-1 !px-3 !text-xs">
               Baca Naskah Teater →
             </a>
           </div>
@@ -88,7 +88,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
           <div class="pt-3 border-t border-[var(--rule)] flex items-center justify-between">
             <span class="mono text-xs text-[var(--ink-faint)]">Vokal: Anisa &amp; Nada</span>
-            <a href={`${basePath}/karya/jejak-di-ujung-pena`} class="btn-literary !py-1 !px-3 !text-xs">
+            <a href={`${basePath}/karya/baca?slug=jejak-di-ujung-pena`} class="btn-literary !py-1 !px-3 !text-xs">
               Dengar Versi Audio →
             </a>
           </div>
@@ -133,7 +133,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                 {drama.data.duration || 'Naskah Lakon'}
               </span>
               <h3 class="font-['Fraunces',serif] font-semibold text-lg text-[var(--ink)] m-0">
-                <a href={`${basePath}/karya/${drama.id}`} class="no-underline hover:text-[var(--crimson)] transition-colors">
+                <a href={`${basePath}/karya/baca?slug=${encodeURIComponent(drama.id)}`} class="no-underline hover:text-[var(--crimson)] transition-colors">
                   {drama.data.title}
                 </a>
               </h3>
@@ -141,7 +141,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
                 Oleh {drama.data.author} · {drama.data.characters?.length || 3} Karakter Tokoh
               </p>
             </div>
-            <a href={`${basePath}/karya/${drama.id}`} class="btn-literary !py-1.5 !px-3 !text-xs">
+            <a href={`${basePath}/karya/baca?slug=${encodeURIComponent(drama.id)}`} class="btn-literary !py-1.5 !px-3 !text-xs">
               Buka Tata Naskah →
             </a>
           </div>

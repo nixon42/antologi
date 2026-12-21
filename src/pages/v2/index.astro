@@ -191,7 +191,7 @@ const formatCount = (n: number) => String(n).padStart(2, '0');
 
       <div class="v2-spread">
         {leadKarya && (
-          <a href={`${basePath}/v2/karya/${leadKarya.id}`} class="v2-feature-card">
+          <a href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(leadKarya.id)}`} class="v2-feature-card">
             <div class="v2-feature-media">
               <img
                 src={coverFor(leadKarya)}
@@ -221,7 +221,7 @@ const formatCount = (n: number) => String(n).padStart(2, '0');
         <ul class="v2-stack-list">
           {sideKarya.map((k) => (
             <li class="v2-stack-item">
-              <a href={`${basePath}/v2/karya/${k.id}`} class="v2-stack-link">
+              <a href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(k.id)}`} class="v2-stack-link">
                 <div class="v2-stack-thumb">
                   <img
                     src={coverFor(k)}
@@ -464,7 +464,7 @@ const formatCount = (n: number) => String(n).padStart(2, '0');
               <p class="v2-panel-desc">{dramaKarya.data.description}</p>
               <div class="v2-panel-footer">
                 <a
-                  href={`${basePath}/v2/karya/${dramaKarya.id}`}
+                  href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(dramaKarya.id)}`}
                   class="v2-btn v2-btn-sm v2-btn-light"
                 >
                   Baca Naskah
@@ -502,7 +502,7 @@ const formatCount = (n: number) => String(n).padStart(2, '0');
               </p>
               <div class="v2-panel-footer">
                 <a
-                  href={`${basePath}/v2/karya/${puisiKarya.id}`}
+                  href={`${basePath}/v2/karya/baca?slug=${encodeURIComponent(puisiKarya.id)}`}
                   class="v2-btn v2-btn-sm v2-btn-indigo"
                 >
                   Dengar & Baca
