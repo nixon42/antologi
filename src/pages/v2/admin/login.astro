@@ -11,24 +11,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 >
   <section class="v2-login-section">
     <div class="v2-container">
-      <div class="v2-login-grid">
+      <div class="v2-login-single">
         <div class="v2-login-intro">
           <h1 class="v2-page-title">Studio Redaksi</h1>
-          <p class="v2-page-lead">
-            Kelola naskah terbit, antrean kurasi santri, kutipan sastra, serta
-            ringkasan pembaca dalam satu ruang kerja editorial.
-          </p>
-
-          <dl class="v2-login-facts">
-            <div>
-              <dt>Akses</dt>
-              <dd>Dewan Redaksi, Pembina Literasi, dan Penulis Terdaftar</dd>
-            </div>
-            <div>
-              <dt>Backend</dt>
-              <dd>Google Apps Script &amp; cadangan sesi luring</dd>
-            </div>
-          </dl>
         </div>
 
         <div class="v2-login-card">
@@ -217,39 +202,16 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
     background: var(--v2-paper);
   }
 
-  .v2-login-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
+  .v2-login-single {
+    max-width: 440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
-  .v2-login-facts {
-    margin: 2rem 0 0;
-    border-top: 1px solid var(--v2-rule-strong);
-  }
-
-  .v2-login-facts > div {
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--v2-rule);
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 1rem;
-  }
-
-  .v2-login-facts dt {
-    font-family: var(--v2-font-mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--v2-ink-muted);
-  }
-
-  .v2-login-facts dd {
-    margin: 0;
-    font-family: var(--v2-font-body);
-    font-size: 0.95rem;
-    color: var(--v2-ink);
+  .v2-login-intro {
+    text-align: center;
   }
 
   .v2-login-card {
