@@ -2001,6 +2001,16 @@ p {
   border-color: var(--v2-indigo);
 }
 
+.v2-feature-body {
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.v2-feature-author {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--v2-rule);
+}
+
 .v2-stack-item {
   border-radius: 2px;
   transition: background-color 160ms ease, transform 160ms ease;
